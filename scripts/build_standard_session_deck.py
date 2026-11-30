@@ -225,7 +225,43 @@ def build(num: str) -> str:
     # Lecture parts
     lecture = pick(bl, "Lecture Content")
     parts = list(re.finditer(r"(?m)^  - \*\*Part (\d+): (.+?)(?: \(\d+ min\))?:\*\*[ \t]*$", lecture))
+    # Optional game ("- **Game: ... (N min, after Part K):**"): one slide to play, one slide with answers per round.
+    game_key = next((k for k in bl if k.startswith("Game")), None)
+    game_after = None
+    if game_key:
+        ga = re.search(r"after Part (\d+)", game_key)
+        game_after = ga.group(1) if ga else (parts[-1].group(1) if parts else None)
+
+    def emit_game():
+        gtext = dedent(bl[game_key])
+        gname = re.sub(r"\s*\(.*\)$", "", game_key.split(":", 1)[1]).strip()
+        rounds = re.split(r"(?m)^\*\*(Round \d+ \([^)]*\))\*\*\s*$", gtext)
+        rules = " ".join(v for k, v in elements(rounds[0]) if k == "para")
+        add("Game", f"Game: {gname}", "Work in pairs. 3 minutes per round.",
+            '<div class="grid one">' + card("How to play", "Rules", f"<p>{md_inline(rules)}</p>") + "</div>")
+        for rname, rbody in zip(rounds[1::2], rounds[2::2]):
+            quote = " ".join(l.strip()[1:].strip() for l in rbody.split("\n") if l.strip().startswith(">"))
+            rest = "\n".join(l for l in rbody.split("\n") if not l.strip().startswith(">"))
+            els = elements(rest)
+            tbl = [v for k, v in els if k == "table"]
+            notes = [v for k, v in els if k == "para"]
+            # Hidden trap text (<span class="ai-trap">): invisible on the slide, but copied with the message.
+            traps = re.findall(r'<span class="ai-trap"[^>]*>(.*?)</span>', quote)
+            shown = re.sub(r'<span class="ai-trap"[^>]*>.*?</span>', "\x00", quote)
+            html_q = md_inline(shown)
+            for trap in traps:
+                html_q = html_q.replace("\x00", '<span style="font-size:0.05px;color:rgba(255,255,255,0.01)">'
+                                        + d.esc(trap) + "</span>", 1)
+            add("Game", f"{rname}: find the personal data", "Circle every personal detail. You have 3 minutes.",
+                '<div class="grid one">' + card("Customer message", "Read carefully",
+                                                f'<p style="font-size:30px;line-height:1.45">{html_q}</p>') + "</div>")
+            if tbl:
+                add("Game", f"{rname}: answers", "1 point for each correct detail, minus 1 for each wrong one.",
+                    table_html(*tbl[0]) + "".join(f'<p class="note">{md_inline(x)}</p>' for x in notes))
+
     for i, m in enumerate(parts):
+        if game_key and i > 0 and parts[i - 1].group(1) == game_after:
+            emit_game()
         end = parts[i + 1].start() if i + 1 < len(parts) else len(lecture)
         body_md = textwrap.dedent(lecture[m.end():end])
         els = elements(body_md)
@@ -265,6 +301,9 @@ def build(num: str) -> str:
                         card("Key idea", name, f"<p>{md_inline(text)}</p>") for name, text in chunk) + "</div>")
             continue
         add(kicker, ptitle, sub, '<div class="grid one">' + card("Key ideas", ptitle, ul(items + later_paras)) + "</div>")
+
+    if game_key and parts and parts[-1].group(1) == game_after:
+        emit_game()
 
     # Prompt examples
     examples = d.prompt_examples(section)
