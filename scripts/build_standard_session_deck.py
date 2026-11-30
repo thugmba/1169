@@ -295,7 +295,10 @@ def build(num: str) -> str:
     ex1_key = next(k for k in bl if k.startswith("Exercise 1"))
     ex1_title = ex1_key.split(":")[-1].split("(")[0].strip()
     ex1 = dedent(bl[ex1_key])
-    steps_md, _, key_md = ex1.partition("**Answer key:**")
+    # One or more answer keys: "**Answer key:**" or "**Answer key 1: label**", "**Answer key 2: label**", ...
+    key_parts = re.split(r"\*\*(Answer key(?: \d+)?(?:: [^*]+)?):?\*\*", ex1)
+    steps_md = key_parts[0]
+    key_sections = list(zip(key_parts[1::2], key_parts[2::2]))
     steps1 = [v for k, v in elements(steps_md) if k == "number"]
     for fence in [v for k, v in elements(steps_md) if k == "fence"]:
         add("Hour 2 | Exercise 1", "Grading prompt", "Send it in a new chat each time you grade.",
@@ -303,12 +306,14 @@ def build(num: str) -> str:
     add("Hour 2 | Exercise 1", f"Exercise 1: {ex1_title[0].upper() + ex1_title[1:]}",
         "Guided practice. Follow the steps in order.",
         '<div class="grid one">' + card("Guided practice", "Steps", ol(steps1)) + "</div>")
-    key_els = elements(key_md)
-    key_tables = [v for k, v in key_els if k == "table"]
-    key_notes = [v for k, v in key_els if k == "para"]
-    if key_tables:
-        add("Hour 2 | Exercise 1", "Answer key", "Use this table to check the AI.",
-            table_html(*key_tables[0]) + "".join(f'<p class="note">{md_inline(p)}</p>' for p in key_notes))
+    for key_label, key_md in key_sections:
+        key_els = elements(key_md)
+        key_tables = [v for k, v in key_els if k == "table"]
+        key_notes = [v for k, v in key_els if k == "para"]
+        if key_tables:
+            add("Hour 2 | Exercise 1", key_label,
+                "Use this table to check the AI." if key_label == "Answer key" else "Use this table to check your work.",
+                table_html(*key_tables[0]) + "".join(f'<p class="note">{md_inline(p)}</p>' for p in key_notes))
 
     # Exercise 2
     ex2_key = next(k for k in bl if k.startswith("Exercise 2"))
@@ -339,7 +344,8 @@ def build(num: str) -> str:
         add("Hour 3 | Exercise 2", "Part A: Check the answer", "Compare the AI's answer with this.",
             f'<div class="grid one">{a_card}</div>')
     else:
-        add("Hour 3 | Exercise 2", "Part A: Worked example (run it)", "Copy and send this completed prompt in the same chat.",
+        add("Hour 3 | Exercise 2", "Part A: Worked example (run it)", ("Start a new chat, then copy and send this completed prompt." if "new chat" in part_a
+             else "Copy and send this completed prompt in the same chat."),
             '<div class="grid two">' + chat(a_fence, "good", "Part A - copy and send") + a_card + "</div>")
 
     b_els = elements("**Part B" + part_b)
