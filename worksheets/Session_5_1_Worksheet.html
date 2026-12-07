@@ -1,11 +1,82 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Session 5.1 Worksheet</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#fff;color:#1c2c38;font:16px/1.55 system-ui,sans-serif}.shell{max-width:1100px;margin:auto;padding:30px 24px 70px}header{background:#173d52;color:white;padding:28px;border-radius:12px}h1{font-size:2rem;margin:.1em 0}h2{margin:2em 0 .6em;border-bottom:2px solid #cddde3;padding-bottom:.35em;color:#173d52}.step{margin-top:2.2em}.write{background:#fff1c7;padding:10px 14px;border-radius:6px;color:#795016;font-size:1rem}p{margin:.65em 0;white-space:pre-wrap}.legend{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}.legend span{padding:8px 12px;border-radius:6px;font-weight:700;font-size:.85rem}.legend-instruction{background:#edf1f3;color:#263c48;border:1px solid #aebfc8}.legend-example{background:#eaf3fa;color:#174f6d;border:1px solid #91bcd5}.legend-answer{background:#fff1c7;color:#795016;border:1px solid #c7a950}.filename-rule{background:#fff1c7;border:2px solid #a77a20;border-radius:8px;padding:14px 18px;margin:16px 0;color:#513600}.filename-rule strong{display:block;font-size:1.08rem}.filename-rule code{font-size:1.05rem;font-weight:700;overflow-wrap:anywhere}.notice{background:#e8f2f6;padding:14px;border-radius:6px}.reference,.example{background:#eaf3fa;border:1px solid #c9dce8;padding:12px 16px;border-radius:6px;white-space:pre-wrap}.reference p{margin:.35em 0}.example{font-size:.92rem}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:580px}th,td{border:1px solid #c4d0d5;padding:7px;vertical-align:top}th{background:#e9eff1;text-align:left}.example-row{background:#eaf3fa}textarea,select{display:block;width:100%;min-width:100px;border:1px solid #b9a867;background:#fffbe9;border-radius:4px;padding:8px;font:inherit;resize:vertical}fieldset{margin-top:10px;border:1px solid #c4d0d5}button{font:inherit;background:#174f6d;color:white;border:0;border-radius:6px;padding:12px 20px;cursor:pointer}.toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:20px 0}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}.print-value{display:none}@media print{@page{size:A4;margin:14mm}body{background:white;font:10pt/1.4 Arial,sans-serif}.shell{max-width:none;padding:0}header{background:white;color:black;padding:0}h1{font-size:19pt}h2{font-size:14pt;margin:16pt 0 5pt}h3{font-size:11pt}button,.toolbar,.notice,textarea,select{display:none!important}.print-value{display:block;white-space:pre-wrap;overflow-wrap:anywhere;min-height:1em}table{min-width:0;table-layout:fixed;font-size:8pt}th,td{padding:4px;overflow-wrap:anywhere}tr{break-inside:avoid}.table-wrap{overflow:visible}.legend span,.reference,.example,.write{print-color-adjust:exact;-webkit-print-color-adjust:exact}fieldset{break-inside:avoid}}
-.prompt{background:#f0f1f3;border:1px solid #9aa5ad;padding:12px 16px;border-radius:6px;font-family:ui-monospace,Consolas,monospace;font-size:.92rem;position:relative}.prompt p{margin:.35em 0}.legend-prompt{background:#f0f1f3;color:#2f3b42;border:1px solid #9aa5ad}.save-hint{font-size:.9rem;color:#513600}@media print{.prompt{print-color-adjust:exact;-webkit-print-color-adjust:exact}.save-hint{display:none!important}}
+:root{--ink:#17232b;--muted:#5b6b75;--line:#e3e8ec;--bg:#f5f7f9;--card:#fff;--accent:#0f5c73;--accent-soft:#e6f1f5;
+--answer:#fffaf0;--answer-line:#e0c483;--answer-ink:#7a5200;--example:#eef5fb;--example-line:#c7dbea;--prompt:#f3f4f6;--prompt-line:#d5dade}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}
+.shell{max-width:920px;margin:0 auto;padding:32px 20px 80px}
+header{background:linear-gradient(135deg,#0f3e50,#0f5c73);color:#fff;padding:28px 32px;border-radius:16px}
+header>strong{font-size:.75rem;letter-spacing:.14em;opacity:.8}
+header h1{font-size:2rem;line-height:1.2;margin:.25em 0 .1em;font-weight:700}
+header div{font-size:1.1rem;opacity:.95}
+header p{margin:.9em 0 0;opacity:.9;font-size:.95rem}
+p{margin:.55em 0}
+.toolbar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:18px 0}
+button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:11px 20px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+button:hover{background:#0b4a5d}
+.save-hint{font-size:.9rem;color:var(--muted)}
+.save-hint strong{color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px}
+.legend span{font-size:.8rem;font-weight:600;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--muted)}
+.legend .legend-prompt{background:var(--prompt);border-color:var(--prompt-line);color:#3a454c}
+.legend .legend-example{background:var(--example);border-color:var(--example-line);color:#1c4e6e}
+.legend .legend-answer{background:var(--answer);border-color:var(--answer-line);color:var(--answer-ink)}
+.filename-rule{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:12px 0}
+.filename-rule strong{display:block;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.filename-rule code{font-family:ui-monospace,Consolas,monospace;font-size:1rem;font-weight:700;color:var(--ink);overflow-wrap:anywhere}
+.notice{background:var(--accent-soft);border-radius:12px;padding:14px 18px;color:#174353;white-space:pre-line;font-size:.95rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 28px;margin:18px 0;box-shadow:0 1px 3px rgba(16,40,52,.05)}
+.card>h2:first-child,.card>h3.write:first-child,.card>.box-label:first-child{margin-top:0}
+h2{font-size:1.3rem;line-height:1.3;margin:0 0 .6em;color:var(--ink)}
+.part{margin:44px 0 10px;display:flex;align-items:center;gap:12px}
+.part h2{margin:0;font-size:1.05rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.part::after{content:"";flex:1;height:1px;background:var(--line)}
+.step-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.step-no{flex:none;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:.95rem}
+.step-title{flex:1;min-width:200px}
+.step-time{flex:none;font-size:.8rem;font-weight:600;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.todo-label{font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:1em 0 .2em}
+ol.todo{margin:.2em 0 1em;padding-left:1.4em}ol.todo li{margin:.3em 0}
+ul.list{margin:.3em 0;padding-left:1.2em}ul.list li{margin:.35em 0}
+ul.checklist{list-style:none;margin:.3em 0;padding:0}ul.checklist li{margin:.45em 0;padding-left:1.8em;position:relative}
+ul.checklist li::before{content:"";position:absolute;left:0;top:.25em;width:1.05em;height:1.05em;border:2px solid #9aa8b1;border-radius:4px}
+.box-label{font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:1.2em 0 .35em}
+.prompt{background:var(--prompt);border:1px solid var(--prompt-line);border-radius:10px;padding:14px 18px;font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:.88rem;line-height:1.55;white-space:pre-wrap;user-select:text}
+.prompt p{margin:0}
+.reference,.example{background:var(--example);border:1px solid var(--example-line);border-radius:10px;padding:12px 16px;font-size:.93rem;white-space:pre-wrap}
+.reference p{margin:0}
+h3.write{display:flex;align-items:center;gap:10px;margin:1.6em 0 .5em;padding:0;font-size:1rem;color:var(--answer-ink);background:none}
+.wnum{flex:none;display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 6px;border-radius:8px;background:var(--answer-ink);color:#fff;font-size:.85rem}
+.wtag{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;font-weight:700;opacity:.8}
+.wtitle{color:var(--ink)}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:top;text-align:left}
+th+th,td+td{border-left:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+th{background:#f7f9fa;font-size:.82rem;font-weight:700;color:var(--muted)}
+th small{font-weight:500}
+.example-row td{background:var(--example);color:#1c4e6e;font-size:.9rem;font-style:italic}
+textarea,select{display:block;width:100%;min-width:90px;border:1px solid var(--answer-line);background:var(--answer);border-radius:8px;padding:8px 10px;font:inherit;font-size:.95rem;color:var(--ink);resize:vertical}
+textarea:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(15,92,115,.18);background:#fff}
+fieldset{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+fieldset label{margin-right:16px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.print-value{display:none}
+@media (max-width:640px){header{padding:22px}header h1{font-size:1.6rem}.card{padding:18px}}
+@media print{@page{size:A4;margin:14mm}body{background:#fff;font:10pt/1.4 Arial,sans-serif}.shell{max-width:none;padding:0}
+header{background:none;color:#000;padding:0;border-radius:0}header>strong,header div,header p{opacity:1}
+.card{border:0;box-shadow:none;padding:0;margin:10pt 0}h2{font-size:13pt}.part{margin:14pt 0 4pt}
+button,.toolbar,.notice,.legend,textarea,select{display:none!important}
+.print-value{display:block;white-space:pre-wrap;overflow-wrap:anywhere;min-height:1em}
+table{min-width:0;table-layout:fixed;font-size:8.5pt}th,td{padding:4px;overflow-wrap:anywhere}tr{break-inside:avoid}.table-wrap{overflow:visible;border-radius:0}
+.reference,.example,.prompt,.example-row td,.step-no,.wnum,th{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+fieldset,.prompt,.reference,.example{break-inside:avoid}h2,h3.write,.todo-label,.box-label{break-after:avoid}}
 </style></head><body><main class="shell"><header><strong>BUSINESS AI TOOLS</strong><h1>Session 5.1 Worksheet</h1><div>Solve My Scheduling Problem</div><p><strong>Purpose:</strong> Use AI to organize your assignments, plan your time, and create practical actions to meet deadlines.</p></header><div class="toolbar"><button type="button" onclick="printWorksheet()">Print / Save as PDF</button><span class="save-hint">Save as <strong>FirstName_StudentID_M5_Worksheet.pdf</strong></span></div><div class="legend" aria-label="Worksheet guide"><span class="legend-instruction">INSTRUCTIONS: Read and follow</span><span class="legend-prompt">PROMPT: Copy and send to the AI</span><span class="legend-example">EXAMPLE: Read only</span><span class="legend-answer">YOUR ANSWER: Type here</span></div><div class="filename-rule"><strong>Required PDF file name</strong><code>FirstName_StudentID_M5_Worksheet.pdf</code><br>Example: <code>James_S1234567_M5_Worksheet.pdf</code></div><p class="notice">Use a laptop or a desktop computer. On a phone, the tables are hard to fill in and saving a PDF is difficult.
 Complete the yellow fields. Your answers are saved in this browser on your computer, so you can close the page and come back later. Pasting into answer fields is turned off: type your answers in your own words.</p>
-<h3 class="write"> YOUR ANSWER - WRITE HERE 1   Your name and student ID</h3>
+<section class="card"><h3 class="write"><span class="wnum">1</span><span class="wtag">Your answer</span><span class="wtitle">Your name and student ID</span></h3>
 <div class="table-wrap"><table><thead><tr><th>First name</th><th>Student ID</th><th>Date (YYYY/MM/DD)</th></tr></thead><tbody>
 <tr class="example-row">
 <td>Example: James</td>
@@ -18,28 +89,19 @@ Complete the yellow fields. Your answers are saved in this browser on your compu
 <td><label class="sr-only" for="f3">Section 1, row 1, Date</label><textarea id="f3" name="f3" rows="2" placeholder="2026/12/14"></textarea></td>
 </tr>
 </tbody></table></div>
-<h2>How to Use This Worksheet</h2>
-<p>•  Do the steps in order. Each step says what to do, gives a prompt to copy, and shows Mia&#x27;s example.</p>
-<p>•  AI rule: use only the course AI chat at https://chat.ithu.tw/. End every prompt with &quot;Answer in English.&quot; (the gray boxes already have it).</p>
-<p>•  Gray boxes are prompts. Select the text, copy it, paste it into the AI, and change only the words in [square brackets].</p>
-<p>•  Blue boxes and blue rows are Mia&#x27;s example. Read them, but do not send them to the AI. Every yellow table starts with a blue example row: write your own answers in the same way below it.</p>
-<p>•  YOUR ANSWER - WRITE HERE (yellow label, yellow fields) marks every place you must fill in. There are 16 places. Type your answers in the fields.</p>
-<p>•  You check the AI. Check every due date against the real announcement, and check every action with three questions.</p>
-<p>•  Do not type your name, student ID, phone number, or classmates&#x27; names into the AI.</p>
-<p>•  Submit: use Print / Save as PDF and save the file as FirstName_StudentID_M5_Worksheet.pdf (for example, James_S1234567_M5_Worksheet.pdf) and upload it to iLearn by the end of class.</p>
-<h2>Words to know</h2>
-<p>•  Due date: the day and time a task must be finished. Example: Thursday 23:59.</p>
-<p>•  &quot;Not stated&quot; rule: if an announcement has no due date, the AI writes &quot;Not stated&quot; and does not guess. Then you ask the teacher.</p>
-<p>•  Generic advice: a tip that fits everyone and uses none of your facts. Example: &quot;Avoid procrastination.&quot;</p>
-<p>•  Checkable action: an action with a task, a day, and a time. Example: &quot;Write the Marketing draft on Tuesday, 19:00-21:00.&quot; On Sunday you can answer yes or no.</p>
-<h2>Start Here (Hour 1): My Scheduling Problems</h2>
-<h2 class="step">Step 1. Write your scheduling difficulties (10 min)</h2>
-<p>What to do:</p>
-<p>1.  Think about homework, reports, quizzes, and tests in this semester or the last one.</p>
-<p>2.  Write 2 or 3 difficulties you really had. My difficulty is the problem that usually goes wrong, in one sentence. One real time it happened is one true story: the course, what happened, and what it cost (points, sleep, a late submission).</p>
-<p>3.  After the lecture, choose the type that best describes each difficulty. Then select your biggest difficulty. You will solve it in Hour 3.</p>
+</section>
+<section class="card"><h2>How to Use This Worksheet</h2>
+<ul class="list"><li>Do the steps in order. Each step says what to do, gives a prompt to copy, and shows Mia&#x27;s example.</li><li>AI rule: use only the course AI chat at https://chat.ithu.tw/. End every prompt with &quot;Answer in English.&quot; (the gray boxes already have it).</li><li>Gray boxes are prompts. Select the text, copy it, paste it into the AI, and change only the words in [square brackets].</li><li>Blue boxes and blue rows are Mia&#x27;s example. Read them, but do not send them to the AI. Every yellow table starts with a blue example row: write your own answers in the same way below it.</li><li>YOUR ANSWER - WRITE HERE (yellow label, yellow fields) marks every place you must fill in. There are 16 places. Type your answers in the fields.</li><li>You check the AI. Check every due date against the real announcement, and check every action with three questions.</li><li>Do not type your name, student ID, phone number, or classmates&#x27; names into the AI.</li><li>Submit: use Print / Save as PDF and save the file as FirstName_StudentID_M5_Worksheet.pdf (for example, James_S1234567_M5_Worksheet.pdf) and upload it to iLearn by the end of class.</li></ul>
+</section>
+<section class="card"><h2>Words to know</h2>
+<ul class="list"><li>Due date: the day and time a task must be finished. Example: Thursday 23:59.</li><li>&quot;Not stated&quot; rule: if an announcement has no due date, the AI writes &quot;Not stated&quot; and does not guess. Then you ask the teacher.</li><li>Generic advice: a tip that fits everyone and uses none of your facts. Example: &quot;Avoid procrastination.&quot;</li><li>Checkable action: an action with a task, a day, and a time. Example: &quot;Write the Marketing draft on Tuesday, 19:00-21:00.&quot; On Sunday you can answer yes or no.</li></ul>
+</section>
+<div class="part"><h2>Start Here (Hour 1): My Scheduling Problems</h2></div>
+<section class="card"><h2 class="step step-head"><span class="step-no">1</span><span class="step-title">Write your scheduling difficulties</span><span class="step-time">10 min</span></h2>
+<p class="todo-label">What to do</p>
+<ol class="todo"><li>Think about homework, reports, quizzes, and tests in this semester or the last one.</li><li>Write 2 or 3 difficulties you really had. My difficulty is the problem that usually goes wrong, in one sentence. One real time it happened is one true story: the course, what happened, and what it cost (points, sleep, a late submission).</li><li>After the lecture, choose the type that best describes each difficulty. Then select your biggest difficulty. You will solve it in Hour 3.</li></ol>
 
-<h3 class="write"> YOUR ANSWER - WRITE HERE 2   Step 1: my scheduling difficulties (select the biggest one)</h3>
+<h3 class="write"><span class="wnum">2</span><span class="wtag">Your answer</span><span class="wtitle">Step 1: my scheduling difficulties (select the biggest one)</span></h3>
 <div class="table-wrap"><table><thead><tr><th>#</th><th>My difficulty (what usually goes wrong)</th><th>One real time it happened (course, what happened, what it cost)</th><th>Type of difficulty<br><small>Choose the description that fits</small></th></tr></thead><tbody>
 <tr class="example-row">
 <td>Ex.</td>
@@ -67,17 +129,16 @@ Complete the yellow fields. Your answers are saved in this browser on your compu
 </tr>
 </tbody></table></div>
 <fieldset><legend>My biggest difficulty</legend><label><input type="radio" name="biggest" value="1"> 1</label> <label><input type="radio" name="biggest" value="2"> 2</label> <label><input type="radio" name="biggest" value="3"> 3</label> </fieldset>
-<h2>Part 1 (Hour 2): Mia&#x27;s Plan and Mia&#x27;s Fix</h2>
-<p>Mia&#x27;s announcements, Week 1 (fictional)</p>
-<div class="reference" aria-label="Example or prompt"><p>Today is Monday.<br>Marketing (iLearn): Case study report, 2 pages, PDF. Due Thursday 23:59 on iLearn.<br>Accounting (class slide): Quiz on Chapter 3 this Tuesday in class.<br>Business English (email): Group presentation in the Week 14 class. Send your slides to the teacher before class.<br>Statistics (LINE group): Homework 4 is posted. Submit soon.</p></div>
-<h2 class="step">Step 2. Two poor prompts: what went wrong? (10 min)</h2>
-<p>What to do:</p>
-<p>1.  Open the AI (https://chat.ithu.tw/), select the model named AI助手 (AI Assistant), and start a new chat. Send Poor Prompt 1. Compare the answer with Mia&#x27;s announcements.</p>
-<p>2.  Answer the four checks in the first yellow table. Different AIs give different answers, so look at your own answer.</p>
-<p>3.  Start a new chat and send Poor Prompt 2. Write two tips from the answer in the second yellow table. Does each tip use any of Mia&#x27;s facts?</p>
-<p>Poor Prompt 1:</p>
+</section>
+<div class="part"><h2>Part 1 (Hour 2): Mia&#x27;s Plan and Mia&#x27;s Fix</h2></div>
+<section class="card"><p class="box-label">Mia&#x27;s announcements, Week 1 (fictional)</p>
+<div class="reference" aria-label="Example or prompt"><p>Today is Monday.<br>Marketing (iLearn): Case study report, 2 pages, PDF. Due Thursday 23:59 on iLearn.<br>Accounting (class slide): Quiz on Chapter 3 this Tuesday in class.<br>Business English (email): Group presentation in the Week 14 class. Send your slides to the teacher before class.<br>Statistics (LINE group): Homework 4 is posted. Submit soon.</p></div></section>
+<section class="card"><h2 class="step step-head"><span class="step-no">2</span><span class="step-title">Two poor prompts: what went wrong?</span><span class="step-time">10 min</span></h2>
+<p class="todo-label">What to do</p>
+<ol class="todo"><li>Open the AI (https://chat.ithu.tw/), select the model named AI助手 (AI Assistant), and start a new chat. Send Poor Prompt 1. Compare the answer with Mia&#x27;s announcements.</li><li>Answer the four checks in the first yellow table. Different AIs give different answers, so look at your own answer.</li><li>Start a new chat and send Poor Prompt 2. Write two tips from the answer in the second yellow table. Does each tip use any of Mia&#x27;s facts?</li></ol>
+<p class="box-label">Poor Prompt 1</p>
 <div class="prompt" aria-label="Prompt to copy"><p>Organize my homework:<br>Marketing (iLearn): Case study report, 2 pages, PDF. Due Thursday 23:59 on iLearn.<br>Accounting (class slide): Quiz on Chapter 3 this Tuesday in class.<br>Business English (email): Group presentation in the Week 14 class. Send your slides to the teacher before class.<br>Statistics (LINE group): Homework 4 is posted. Submit soon.<br>Answer in English.</p></div>
-<h3 class="write"> YOUR ANSWER - WRITE HERE 3   Step 2: what you found (you write what you see, not the AI&#x27;s full answer)</h3>
+<h3 class="write"><span class="wnum">3</span><span class="wtag">Your answer</span><span class="wtitle">Step 2: what you found (you write what you see, not the AI&#x27;s full answer)</span></h3>
 <div class="table-wrap"><table><thead><tr><th>Where to look and what to find</th><th>What I found</th></tr></thead><tbody>
 <tr class="example-row">
 <td>Example: Look at Mia&#x27;s announcements. Which task is due on Thursday?</td>
@@ -102,9 +163,9 @@ Complete the yellow fields. Your answers are saved in this browser on your compu
 </tbody></table></div>
 <p>Why it matters: if the AI writes &quot;As soon as possible&quot; and puts the task last, it looks safe. Mia did not ask the teacher, and she missed the real due date (Wednesday). A hidden missing date is as dangerous as a wrong date.</p>
 <p>Now start a new chat and send Poor Prompt 2. Then write two tips from its answer below.</p>
-<p>Poor Prompt 2:</p>
+<p class="box-label">Poor Prompt 2</p>
 <div class="prompt" aria-label="Prompt to copy"><p>How can I stop missing deadlines?<br>Answer in English.</p></div>
-<h3 class="write"> YOUR ANSWER - WRITE HERE 4   Step 2: generic advice from Poor Prompt 2</h3>
+<h3 class="write"><span class="wnum">4</span><span class="wtag">Your answer</span><span class="wtitle">Step 2: generic advice from Poor Prompt 2</span></h3>
 <div class="table-wrap"><table><thead><tr><th>Tip from the Poor Prompt 2 answer</th><th>Uses any of Mia&#x27;s facts? (Yes/No)</th></tr></thead><tbody>
 <tr class="example-row">
 <td>Example: &quot;Take regular breaks.&quot;</td>
@@ -119,13 +180,13 @@ Complete the yellow fields. Your answers are saved in this browser on your compu
 <td><label class="sr-only" for="f24">Section 4, row 2, Uses any of Mia&#x27;s facts? (Yes/No)</label><textarea id="f24" name="f24" rows="2"></textarea></td>
 </tr>
 </tbody></table></div>
-<h2 class="step">Step 3. Improved Prompt 1: a plan the AI cannot guess (10 min)</h2>
-<p>What to do:</p>
-<p>1.  Start a new chat. Send Improved Prompt 1.</p>
-<p>2.  Answer the four checks in the yellow table with Yes or No.</p>
-<p>Improved Prompt 1 (send in a new chat):</p>
+</section>
+<section class="card"><h2 class="step step-head"><span class="step-no">3</span><span class="step-title">Improved Prompt 1: a plan the AI cannot guess</span><span class="step-time">10 min</span></h2>
+<p class="todo-label">What to do</p>
+<ol class="todo"><li>Start a new chat. Send Improved Prompt 1.</li><li>Answer the four checks in the yellow table with Yes or No.</li></ol>
+<p class="box-label">Improved Prompt 1 (send in a new chat)</p>
 <div class="prompt" aria-label="Prompt to copy"><p>You turn my course announcements into a weekly plan. Use only the announcements below. Today is Monday.<br>Write exactly these four sections:<br>1. Assignments, as a table with the columns Course | Task | Due date | What to submit | Where to submit<br>2. Plan: for each task with a due date, the day to start and 2 or 3 small steps. Finish one day before the due date.<br>3. Questions to ask the teacher<br>4. This week&#x27;s top 3, in order of due date<br>If a due date, what to submit, or where to submit is not in the announcements, write &quot;Not stated&quot; and add a question to section 3.<br>Include tests and quizzes. Include only course work. Do not add anything that is not in the announcements.<br><br>Announcements:<br>Marketing (iLearn): Case study report, 2 pages, PDF. Due Thursday 23:59 on iLearn.<br>Accounting (class slide): Quiz on Chapter 3 this Tuesday in class.<br>Business English (email): Group presentation in the Week 14 class. Send your slides to the teacher before class.<br>Statistics (LINE group): Homework 4 is posted. Submit soon.<br>Answer in English.</p></div>
-<h3 class="write"> YOUR ANSWER - WRITE HERE 5   Step 3: your check of Mia&#x27;s plan</h3>
+<h3 class="write"><span class="wnum">5</span><span class="wtag">Your answer</span><span class="wtitle">Step 3: your check of Mia&#x27;s plan</span></h3>
 <div class="table-wrap"><table><thead><tr><th>Check</th><th>Yes / No</th></tr></thead><tbody>
 <tr class="example-row">
 <td>Example: The Marketing report is in the Assignments table.</td>
@@ -148,14 +209,13 @@ Complete the yellow fields. Your answers are saved in this browser on your compu
 <td><label class="sr-only" for="f32">Does the plan avoid adding priorities or statuses that are not in the announcements? Yes / No</label><textarea id="f32" name="f32" rows="2"></textarea></td>
 </tr>
 </tbody></table></div>
-<h2 class="step">Step 4. Improved Prompt 2: specific fixes for Mia&#x27;s difficulty (10 min)</h2>
-<p>What to do:</p>
-<p>1.  In the same chat, send Improved Prompt 2.</p>
-<p>2.  Type the AI&#x27;s 3 actions into the answer fields in a few words each (task, day, time).</p>
-<p>3.  Check each action with three questions: real task and date? this week? check with yes or no?</p>
-<p>Improved Prompt 2 (send in the same chat):</p>
+</section>
+<section class="card"><h2 class="step step-head"><span class="step-no">4</span><span class="step-title">Improved Prompt 2: specific fixes for Mia&#x27;s difficulty</span><span class="step-time">10 min</span></h2>
+<p class="todo-label">What to do</p>
+<ol class="todo"><li>In the same chat, send Improved Prompt 2.</li><li>Type the AI&#x27;s 3 actions into the answer fields in a few words each (task, day, time).</li><li>Check each action with three questions: real task and date? this week? check with yes or no?</li></ol>
+<p class="box-label">Improved Prompt 2 (send in the same chat)</p>
 <div class="prompt" aria-label="Prompt to copy"><p>Here is my scheduling difficulty and one real example.<br>Difficulty: I start big assignments too late.<br>Example: My last Marketing report took about 6 hours, but I started it the night before and submitted it 2 hours late.<br>Using my plan above, suggest 3 actions I can do this week.<br>Each action must use my real tasks and dates, give a day and a time, and be easy to check with yes or no on Sunday.<br>Then write one new rule I can add to my planning template to prevent this problem.<br>Answer in English.</p></div>
-<h3 class="write"> YOUR ANSWER - WRITE HERE 6   Step 4: your check of Mia&#x27;s 3 actions</h3>
+<h3 class="write"><span class="wnum">6</span><span class="wtag">Your answer</span><span class="wtitle">Step 4: your check of Mia&#x27;s 3 actions</span></h3>
 <div class="table-wrap"><table><thead><tr><th>Action from the AI</th><th>Real task and date?</th><th>This week?</th><th>Check with yes or no?</th></tr></thead><tbody>
 <tr class="example-row">
 <td>Example: &quot;Avoid procrastination.&quot; (from Poor Prompt 2)</td>
@@ -182,25 +242,24 @@ Complete the yellow fields. Your answers are saved in this browser on your compu
 <td><label class="sr-only" for="f44">Section 6, row 3, Check with yes or no?</label><textarea id="f44" name="f44" rows="2"></textarea></td>
 </tr>
 </tbody></table></div>
-<h2 class="step">Step 5. Save the template with the new rule (10 min)</h2>
-<p>What to do:</p>
-<p>1.  In the same chat, send the prompt below.</p>
-<p>2.  Copy the full template from the AI into your notes app and save it. You will use it in Hour 3 and every week.</p>
-<p>3.  In the answer field, type only the new rule that the AI added. Then select Yes if you saved the full template.</p>
-<p>Save prompt (send in the same chat):</p>
+</section>
+<section class="card"><h2 class="step step-head"><span class="step-no">5</span><span class="step-title">Save the template with the new rule</span><span class="step-time">10 min</span></h2>
+<p class="todo-label">What to do</p>
+<ol class="todo"><li>In the same chat, send the prompt below.</li><li>Copy the full template from the AI into your notes app and save it. You will use it in Hour 3 and every week.</li><li>In the answer field, type only the new rule that the AI added. Then select Yes if you saved the full template.</li></ol>
+<p class="box-label">Save prompt (send in the same chat)</p>
 <div class="prompt" aria-label="Prompt to copy"><p>Add the new rule to my first prompt and turn it into a reusable template with the placeholders {Announcements} and {Today}.<br>Keep all other instructions exactly the same.<br>Show the full template in one block.<br>Answer in English.</p></div>
-<h3 class="write"> YOUR ANSWER - WRITE HERE 7   Step 5: the new rule in your template, and your saved template</h3>
+<h3 class="write"><span class="wnum">7</span><span class="wtag">Your answer</span><span class="wtitle">Step 5: the new rule in your template, and your saved template</span></h3>
 <div class="example" aria-label="Example">Example: New rule: For each task, estimate how many hours it needs, and plan the start day so that it finishes one day before the due date. | Saved the full template in my notes app: Yes</div><label class="sr-only" for="f45">Step 5: the new rule in your template</label><textarea id="f45" name="f45" rows="3"></textarea><label for="f46" style="display:block;margin-top:8px">I saved the full template in my notes app:</label><select id="f46" name="f46"><option value="">Select</option><option value="Yes">Yes</option><option value="No">No</option></select>
-<h2>Part 2 (Hour 3): Solve My Own Scheduling Problem</h2>
-<h2 class="step">Step 6. Mia&#x27;s exam-week example (5 min)</h2>
-<p>What to do:</p>
-<p>1.  In the same chat as Step 5, send the prompt below. It is Mia&#x27;s Difficulty 3 (Type 4: everything in one week).</p>
-<p>2.  Answer the two checks in the yellow table.</p>
-<p>Mia&#x27;s Difficulty 3 (send in the same chat):</p>
+</section>
+<div class="part"><h2>Part 2 (Hour 3): Solve My Own Scheduling Problem</h2></div>
+<section class="card"><h2 class="step step-head"><span class="step-no">6</span><span class="step-title">Mia&#x27;s exam-week example</span><span class="step-time">5 min</span></h2>
+<p class="todo-label">What to do</p>
+<ol class="todo"><li>In the same chat as Step 5, send the prompt below. It is Mia&#x27;s Difficulty 3 (Type 4: everything in one week).</li><li>Answer the two checks in the yellow table.</li></ol>
+<p class="box-label">Mia&#x27;s Difficulty 3 (send in the same chat)</p>
 <div class="prompt" aria-label="Prompt to copy"><p>Here is my scheduling difficulty and one real example.<br>Difficulty: Tests and assignments come in the same week, and I forget one of them.<br>Example: I studied for an Accounting test and forgot a Marketing reading quiz on the same day.<br>Using my plan above, suggest 3 actions I can do this week.<br>Each action must use my real tasks and dates, give a day and a time, and be easy to check with yes or no on Sunday.<br>Then write one new rule I can add to my planning template to prevent this problem.<br>Answer in English.</p></div>
-<p>Example (Mia): read only</p>
+<p class="box-label">Example (Mia): read only</p>
 <div class="reference" aria-label="Example"><p>&quot;Review Chapter 3 on Monday, 19:00-20:30.&quot; and &quot;Start the Marketing case on Monday, 20:30-21:30, so the quiz does not push the report aside.&quot;<br>Rule: &quot;If two tasks are due within 2 days of each other, put both in the top 3 and start the bigger one first.&quot;</p></div>
-<h3 class="write"> YOUR ANSWER - WRITE HERE 8   Step 6: your check of Mia&#x27;s exam-week fix</h3>
+<h3 class="write"><span class="wnum">8</span><span class="wtag">Your answer</span><span class="wtitle">Step 6: your check of Mia&#x27;s exam-week fix</span></h3>
 <div class="table-wrap"><table><thead><tr><th>Check</th><th>Yes / No</th></tr></thead><tbody>
 <tr class="example-row">
 <td>Example: Every action is something Mia can do this week.</td>
@@ -215,14 +274,11 @@ Complete the yellow fields. Your answers are saved in this browser on your compu
 <td><label class="sr-only" for="f49">Does the new rule help Mia handle tasks that fall in the same week? Yes / No</label><textarea id="f49" name="f49" rows="2"></textarea></td>
 </tr>
 </tbody></table></div>
-<h2 class="step">Step 7. Make your own plan (15 min)</h2>
-<p>What to do:</p>
-<p>1.  Find this week&#x27;s announcements for your own courses (iLearn, slides, email, LINE groups). Remove classmates&#x27; names and phone numbers.</p>
-<p>2.  Start a new chat. Send your saved template from Step 5 with today&#x27;s day and your announcements.</p>
-<p>3.  Type up to 4 tasks from the Assignments table into the answer fields. Start with the earliest due dates.</p>
-<p>4.  Check every due date against the original announcement. Type the key words of the announcement (for example, &quot;Due Thursday 23:59&quot; or &quot;Submit soon.&quot;).</p>
-<p>5.  If a due date is wrong, send: &quot;Row [task] has the wrong due date. The announcement says [words]. Fix it. Answer in English.&quot;</p>
-<h3 class="write"> YOUR ANSWER - WRITE HERE 9   Step 7: my Assignments table</h3>
+</section>
+<section class="card"><h2 class="step step-head"><span class="step-no">7</span><span class="step-title">Make your own plan</span><span class="step-time">15 min</span></h2>
+<p class="todo-label">What to do</p>
+<ol class="todo"><li>Find this week&#x27;s announcements for your own courses (iLearn, slides, email, LINE groups). Remove classmates&#x27; names and phone numbers.</li><li>Start a new chat. Send your saved template from Step 5 with today&#x27;s day and your announcements.</li><li>Type up to 4 tasks from the Assignments table into the answer fields. Start with the earliest due dates.</li><li>Check every due date against the original announcement. Type the key words of the announcement (for example, &quot;Due Thursday 23:59&quot; or &quot;Submit soon.&quot;).</li><li>If a due date is wrong, send: &quot;Row [task] has the wrong due date. The announcement says [words]. Fix it. Answer in English.&quot;</li></ol>
+<h3 class="write"><span class="wnum">9</span><span class="wtag">Your answer</span><span class="wtitle">Step 7: my Assignments table</span></h3>
 <div class="table-wrap"><table><thead><tr><th>Course</th><th>Task</th><th>Due date</th><th>What to submit</th><th>Where to submit</th></tr></thead><tbody>
 <tr class="example-row">
 <td>Marketing</td>
@@ -260,7 +316,7 @@ Complete the yellow fields. Your answers are saved in this browser on your compu
 <td><label class="sr-only" for="f69">Section 9, row 4, Where to submit</label><textarea id="f69" name="f69" rows="2"></textarea></td>
 </tr>
 </tbody></table></div>
-<h3 class="write"> YOUR ANSWER - WRITE HERE 10   Step 7: my check of every due date</h3>
+<h3 class="write"><span class="wnum">10</span><span class="wtag">Your answer</span><span class="wtitle">Step 7: my check of every due date</span></h3>
 <div class="table-wrap"><table><thead><tr><th>Task</th><th>Due date in the AI&#x27;s table</th><th>Words in the announcement</th><th>Same? (Yes/No)</th></tr></thead><tbody>
 <tr class="example-row">
 <td>Statistics Homework 4</td>
@@ -293,18 +349,17 @@ Complete the yellow fields. Your answers are saved in this browser on your compu
 <td><label class="sr-only" for="f95">Section 10, row 4, Same? (Yes/No)</label><textarea id="f95" name="f95" rows="2"></textarea></td>
 </tr>
 </tbody></table></div>
-<h2 class="step">Step 8. Ask for specific fixes for my biggest difficulty (15 min)</h2>
-<p>What to do:</p>
-<p>1.  Take your biggest difficulty from Step 1. Write it and its example in the first yellow box.</p>
-<p>2.  In the same chat as Step 7, send the template below with your difficulty and example.</p>
-<p>3.  Type the 3 actions in a few words each (task, day, time) and check each one. If an action fails a check, send the follow-up prompt and check it again.</p>
-<p>My difficulty prompt (send in the same chat):</p>
+</section>
+<section class="card"><h2 class="step step-head"><span class="step-no">8</span><span class="step-title">Ask for specific fixes for my biggest difficulty</span><span class="step-time">15 min</span></h2>
+<p class="todo-label">What to do</p>
+<ol class="todo"><li>Take your biggest difficulty from Step 1. Write it and its example in the first yellow box.</li><li>In the same chat as Step 7, send the template below with your difficulty and example.</li><li>Type the 3 actions in a few words each (task, day, time) and check each one. If an action fails a check, send the follow-up prompt and check it again.</li></ol>
+<p class="box-label">My difficulty prompt (send in the same chat)</p>
 <div class="prompt" aria-label="Prompt to copy"><p>Here is my scheduling difficulty and one real example.<br>Difficulty: [your biggest difficulty from Step 1]<br>Example: [what happened, and what it cost]<br>Using my plan above, suggest 3 actions I can do this week.<br>Each action must use my real tasks and dates, give a day and a time, and be easy to check with yes or no on Sunday.<br>Then write one new rule I can add to my planning template to prevent this problem.<br>Answer in English.</p></div>
-<p>Follow-up prompt (if an action fails a check):</p>
+<p class="box-label">Follow-up prompt (if an action fails a check)</p>
 <div class="prompt" aria-label="Prompt to copy"><p>Action [number] is too general. Rewrite it with one of my real tasks, a day, and a time, so I can check it with yes or no on Sunday.<br>Answer in English.</p></div>
-<h3 class="write"> YOUR ANSWER - WRITE HERE 11   Step 8: my difficulty and example, as I sent them</h3>
+<h3 class="write"><span class="wnum">11</span><span class="wtag">Your answer</span><span class="wtitle">Step 8: my difficulty and example, as I sent them</span></h3>
 <div class="example" aria-label="Example">Example: Difficulty: I start big assignments too late. Example: My last Marketing report took about 6 hours, but I started it the night before and submitted it 2 hours late.</div><label class="sr-only" for="f104">Answer for section 11</label><textarea id="f104" name="f104" rows="3"></textarea>
-<h3 class="write"> YOUR ANSWER - WRITE HERE 12   Step 8: my check of the 3 actions</h3>
+<h3 class="write"><span class="wnum">12</span><span class="wtag">Your answer</span><span class="wtitle">Step 8: my check of the 3 actions</span></h3>
 <div class="table-wrap"><table><thead><tr><th>Action from the AI</th><th>Real task and date?</th><th>This week?</th><th>Check with yes or no?</th></tr></thead><tbody>
 <tr class="example-row">
 <td>Example: Write the Marketing draft on Tuesday, 19:00-21:00.</td>
@@ -331,27 +386,25 @@ Complete the yellow fields. Your answers are saved in this browser on your compu
 <td><label class="sr-only" for="f116">Section 12, row 3, Check with yes or no?</label><textarea id="f116" name="f116" rows="2"></textarea></td>
 </tr>
 </tbody></table></div>
-<h2 class="step">Step 9. Add my new rule to my template (5 min)</h2>
-<p>What to do:</p>
-<p>1.  Type the new rule the AI suggested. Change the words if you want.</p>
-<p>2.  Add it to your template in your notes app and save the new version.</p>
-<h3 class="write"> YOUR ANSWER - WRITE HERE 13   Step 9: my new template rule</h3>
+</section>
+<section class="card"><h2 class="step step-head"><span class="step-no">9</span><span class="step-title">Add my new rule to my template</span><span class="step-time">5 min</span></h2>
+<p class="todo-label">What to do</p>
+<ol class="todo"><li>Type the new rule the AI suggested. Change the words if you want.</li><li>Add it to your template in your notes app and save the new version.</li></ol>
+<h3 class="write"><span class="wnum">13</span><span class="wtag">Your answer</span><span class="wtitle">Step 9: my new template rule</span></h3>
 <div class="example" aria-label="Example">Example: For each task, estimate how many hours it needs, and plan the start day so that it finishes one day before the due date.</div><label class="sr-only" for="f117">Answer for section 13</label><textarea id="f117" name="f117" rows="3"></textarea>
-<h2 class="step">Step 10. My Conclusion (5 min)</h2>
+</section>
+<section class="card"><h2 class="step step-head"><span class="step-no">10</span><span class="step-title">My Conclusion</span><span class="step-time">5 min</span></h2>
 <p>Write three sentences in your own words. Do not copy the AI&#x27;s words.</p>
-<h3 class="write"> YOUR ANSWER - WRITE HERE 14   Step 10: my biggest difficulty</h3>
+<h3 class="write"><span class="wnum">14</span><span class="wtag">Your answer</span><span class="wtitle">Step 10: my biggest difficulty</span></h3>
 <div class="example" aria-label="Example">Example: My biggest difficulty is starting big assignments too late (Type 3).</div><label class="sr-only" for="f118">Answer for section 14</label><textarea id="f118" name="f118" rows="3"></textarea>
-<h3 class="write"> YOUR ANSWER - WRITE HERE 15   Step 10: how the AI&#x27;s general advice differed from my specific actions</h3>
+<h3 class="write"><span class="wnum">15</span><span class="wtag">Your answer</span><span class="wtitle">Step 10: how the AI&#x27;s general advice differed from my specific actions</span></h3>
 <div class="example" aria-label="Example">Example: The AI&#x27;s first advice was &quot;avoid procrastination,&quot; but my new actions have a real task, a day, and a time, such as &quot;Write the Marketing draft on Tuesday, 19:00-21:00.&quot;</div><label class="sr-only" for="f119">Answer for section 15</label><textarea id="f119" name="f119" rows="3"></textarea>
-<h3 class="write"> YOUR ANSWER - WRITE HERE 16   Step 10: how and when I will check my actions next Sunday</h3>
+<h3 class="write"><span class="wnum">16</span><span class="wtag">Your answer</span><span class="wtitle">Step 10: how and when I will check my actions next Sunday</span></h3>
 <div class="example" aria-label="Example">Example: Next Sunday at 21:00, I will answer yes or no for each action and run my template for the new week.</div><label class="sr-only" for="f120">Answer for section 16</label><textarea id="f120" name="f120" rows="3"></textarea>
-<h2>Before You Submit</h2>
-<p>•  ☐  I wrote 2 or 3 real difficulties with examples and selected the biggest one (Step 1).</p>
-<p>•  ☐  I saved my template with the new rule (Step 5).</p>
-<p>•  ☐  I checked every due date in my own plan against the original announcement (Step 7).</p>
-<p>•  ☐  All 3 of my actions use a real task, a day, and a time (Step 8).</p>
-<p>•  ☐  I removed classmates&#x27; names and personal details before using the AI (Step 7).</p>
-<p>•  ☐  The file name is FirstName_StudentID_M5_Worksheet.pdf, and I uploaded it to iLearn by the end of class.</p>
+</section>
+<section class="card"><h2>Before You Submit</h2>
+<ul class="checklist"><li>I wrote 2 or 3 real difficulties with examples and selected the biggest one (Step 1).</li><li>I saved my template with the new rule (Step 5).</li><li>I checked every due date in my own plan against the original announcement (Step 7).</li><li>All 3 of my actions use a real task, a day, and a time (Step 8).</li><li>I removed classmates&#x27; names and personal details before using the AI (Step 7).</li><li>The file name is FirstName_StudentID_M5_Worksheet.pdf, and I uploaded it to iLearn by the end of class.</li></ul>
+</section>
 <div class="toolbar"><button type="button" onclick="printWorksheet()">Print / Save as PDF</button><span class="save-hint">Save as <strong>FirstName_StudentID_M5_Worksheet.pdf</strong></span></div></main><script>
 function printWorksheet(){ window.print(); }
 (()=>{document.querySelectorAll('textarea').forEach(el=>{const label=document.querySelector('label[for="'+el.id+'"]');const text=label?label.textContent:'';if(/^(f26|f28|f30|f32|f47|f49)$/.test(el.id)||/Section (4|6|10|12), row.*(Yes\/No|Real task and date\?|This week\?|Check with yes or no\?|Same\?)/i.test(text)){const select=document.createElement('select');select.id=el.id;select.name=el.name;for(const value of ['', 'Yes', 'No']){const option=document.createElement('option');option.value=value;option.textContent=value||'Select';select.append(option)}el.replaceWith(select)}});const key='session-5-1-worksheet-v1';const fields=[...document.querySelectorAll('textarea, select, input[type=radio]')];let saved={};try{saved=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){};for(const el of fields){if(el.type==='radio'){el.checked=saved[el.name]===el.value}else{el.value=typeof saved[el.name]==='string'?saved[el.name]:'';const view=document.createElement('div');view.className='print-value';el.after(view);const sync=()=>view.textContent=el.tagName==='SELECT' ? (el.selectedIndex > 0 ? el.options[el.selectedIndex].text : '') : el.value;el.addEventListener('input',sync);sync();for(const event of ['paste','drop'])el.addEventListener(event,e=>e.preventDefault());el.addEventListener('beforeinput',e=>{if(e.inputType==='insertFromPaste'||e.inputType==='insertFromDrop')e.preventDefault()})}el.addEventListener('change',save);el.addEventListener('input',save)}function save(){const data={};for(const el of fields){if(el.type==='radio'){if(el.checked)data[el.name]=el.value}else data[el.name]=el.value}try{localStorage.setItem(key,JSON.stringify(data))}catch(e){}}})();
