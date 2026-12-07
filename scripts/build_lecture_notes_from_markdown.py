@@ -38,6 +38,7 @@ ART = {
     "4_2": ("session_4_2_prompt_troubleshooting_hanji.png", "What should AI do when key campaign details are missing?"),
     "4_3": ("session_4_3_prompt_selection_hanji.png", "Which prompt is worth polishing first?"),
     "4_4": ("session_4_4_prompt_portfolio_hanji.png", "Can a teammate use this prompt safely on their own?"),
+    "5_1": ("session_5_1_assignment_planner.png", "Which assignment is due first, and what am I missing?"),
 }
 
 # Sessions whose deck needs a custom layout; their own script builds them.
@@ -51,7 +52,8 @@ CUSTOM_DECKS = {"2_1": "scripts/build_session_2_1_deck.py", "2_2": "scripts/buil
                 "4_1": "scripts/build_standard_session_deck.py 4.1",
                 "4_2": "scripts/build_standard_session_deck.py 4.2",
                 "4_3": "scripts/build_standard_session_deck.py 4.3",
-                "4_4": "scripts/build_standard_session_deck.py 4.4"}
+                "4_4": "scripts/build_standard_session_deck.py 4.4",
+                "5_1": "scripts/build_standard_session_deck.py 5.1"}
 
 REPLACEMENTS = {
     "\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"',
