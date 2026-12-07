@@ -405,10 +405,10 @@ def build(num: str) -> str:
     # Report and success check
     report_md = bl["Report"]
     report = re.findall(r"(?m)^  - \*\*(.+?):\*\* (.+)$", report_md)
-    file_name = re.search(r"File name: `(\S+?\.docx)`", report_md).group(1)
+    file_name = re.search(r"File name: `(\S+?\.(?:docx|pdf))`", report_md).group(1)
     if "Worksheet" in file_name:
         add("Session worksheet", "Submit your worksheet",
-            f"Fill in the worksheet in Microsoft Word during class. Save it as {file_name} and upload it to iLearn by 23:59 on class day.",
+            f"Complete the web worksheet in class. Save it as {file_name} and upload it to iLearn by the end of class.",
             '<div class="grid one">' + card("Submit", "The completed worksheet",
                                             ul([f"**{k}:** {v}" for k, v in report])) + "</div>")
     else:
