@@ -196,6 +196,14 @@ def build() -> str:
         parts = re.split(r"(<pre[\s\S]*?</pre>)", html)
         pages.append("".join(x if x.startswith("<pre") else re.sub(r"`([^`<>\n]+)`", lambda m: f"<code{_nw(m.group(1))}>{m.group(1)}</code>", x) for x in parts))
 
+    # 0. Opening illustration (full page, before the title)
+    pages.append(
+        '<section style="width:16in;height:9in;box-sizing:border-box;page-break-after:always;display:flex;'
+        'align-items:center;justify-content:center;background:white;overflow:hidden">'
+        '<img src="assets/session_5_2_agent_skills_before_after.png" '
+        'alt="From repeated prompts and clutter to an organized workflow supported by an agent skill" '
+        'style="width:100%;height:100%;object-fit:contain"></section>')
+
     # 1. Title
     pages.append(
         '<section class="title-slide"><div class="kicker">Business AI Tools | Session 5.2</div>'
