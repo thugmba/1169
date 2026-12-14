@@ -636,16 +636,16 @@ body = body[:first_card_end] + how_to + body[first_card_end:]
 toolbar = (f'<div class="toolbar"><button type="button" onclick="printWorksheet()">Print / Save as PDF</button>'
            f'<span class="save-hint">Save as <strong>{FILE_NAME}</strong> (example: {FILE_EXAMPLE})</span></div>')
 
-BADGES = [  # (key, name, how to earn, step section ids)
-    ("cmd", "Command Line Pro", "Finish W1, W2, and W3: every field filled.", ["step-W1", "step-W2", "step-W3"]),
-    ("install", "Skill Installer", "Finish Steps 1-3: install your first skill and see the difference.", ["step-1", "step-2", "step-3"]),
-    ("tester", "Trigger Tester", "Finish Steps 4-5: change the skill and test when it starts.", ["step-4", "step-5"]),
-    ("policy", "Policy Keeper", "Finish Steps 6-7: check expenses with a policy file and change the policy.", ["step-6", "step-7"]),
-    ("template", "Template Pro", "Finish Steps 8-9: make sales briefs with a template and a script.", ["step-8", "step-9"]),
-    ("builder", "Skill Builder", "Finish Steps 10-12: plan, build, and test your own skill.", ["step-10", "step-11", "step-12"]),
-    ("swap", "Skill Swapper", "Finish Steps 13-14: swap skills and write your conclusion.", ["step-13", "step-14"]),
+BADGES = [  # (key, name, how to earn, step section ids): one badge for each part
+    ("cmd", "Command Line Pro", "Practice setup: finish W1, W2, and W3 (every field filled).", ["step-W1", "step-W2", "step-W3"]),
+    ("first", "First Skill", "Exercise 1: finish Steps 1-5. Install a skill, change it, and test when it starts.",
+     ["step-1", "step-2", "step-3", "step-4", "step-5"]),
+    ("files", "File Master", "Exercise 2: finish Steps 6-9. Use a policy file, a template, and a script.",
+     ["step-6", "step-7", "step-8", "step-9"]),
+    ("builder", "Skill Builder", "Exercise 3: finish Steps 10-14. Build your own skill, swap it, and write your conclusion.",
+     ["step-10", "step-11", "step-12", "step-13", "step-14"]),
 ]
-STAR_AT = {ids[-1]: key for key, _, _, ids in BADGES}
+PART_STAR = [key for key, _, _, _ in BADGES]  # in the order of the parts
 
 badges_panel = ('<section class="badges"><h3>MY BADGES <span class="bcount">0 / %d</span></h3><div class="blist">' % len(BADGES)
                 + "".join(f'<div class="badge" data-b="{k}"><span class="bico">&#9733;</span><span><b>{escape(n)}</b>'
@@ -657,15 +657,16 @@ body = body[:how_end] + badges_panel + body[how_end:]
 
 def nav_html() -> str:
     items = []
+    parts = 0
     for kind, sid, label in NAV:
         if kind == "part":
-            items.append(f'<li class="nav-part">{escape(label)}</li>')
+            star = f'<span class="nb" data-b="{PART_STAR[parts]}" title="Badge">&#9733;</span>'
+            parts += 1
+            items.append(f'<li class="nav-part"><span>{escape(label)}</span>{star}</li>')
         else:
             no, title = label.split("|", 1)
             items.append(f'<li><a href="#{sid}" data-for="{sid}"><span class="dot"></span>'
-                         f'<span class="nl"><b>{escape(no)}</b> {md(title)}</span>'
-                         + (f'<span class="nb" data-b="{STAR_AT[sid]}" title="Badge">&#9733;</span>' if sid in STAR_AT else "")
-                         + '</a></li>')
+                         f'<span class="nl"><b>{escape(no)}</b> {md(title)}</span></a></li>')
     opts = "".join(f'<option value="{sid}">{escape(label.replace("|", ": "))}</option>' for kind, sid, label in NAV if kind == "step")
     return ('<nav class="sidenav" aria-label="Steps and progress"><p class="navh">YOUR PROGRESS</p>'
             '<div class="pbar"><span></span></div><p class="pnum"></p><ol>' + "".join(items) + "</ol>"
@@ -690,7 +691,7 @@ PROGRESS_CSS = (
     ".navh{margin:0 0 8px;font-size:.72rem;letter-spacing:.08em;color:#64748b;font-weight:800}"
     ".sidenav .pnum{margin:6px 0 10px;font-size:.8rem;font-weight:700;color:#334155}"
     ".sidenav ol{list-style:none;margin:0;padding:0}"
-    ".nav-part{margin:12px 0 4px;font-size:.7rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#0f766e}"
+    ".nav-part{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding-right:8px;margin:12px 0 4px;font-size:.7rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#0f766e}"
     ".sidenav a{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:6px;color:#0f172a;text-decoration:none;font-size:.82rem;line-height:1.3}"
     ".sidenav a:hover{background:#eef3fb}.sidenav a.active{background:#dfe6f2}.sidenav a.active b{color:#1d4ed8}"
     ".sidenav a code{font-size:.78rem;padding:0 .15em}.nl{flex:1}"
@@ -703,7 +704,8 @@ PROGRESS_CSS = (
     ".toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;transition:all .35s;background:#14532d;"
     "color:#fff;padding:10px 20px;border-radius:22px;font-weight:700;z-index:30;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}"
     ".confetti{position:fixed;inset:0;pointer-events:none;z-index:29}"
-    ".nb{color:#cbd5e1;font-size:15px;flex:none}.nb.on{color:#d4a106}"
+    ".nb{color:#cbd5e1;font-size:17px;line-height:1;flex:none;letter-spacing:0}"
+    ".nav-part .nb{margin-top:-2px}.nb.on{color:#d4a106}"
     ".badges{border:1.5px solid #c9a227;border-radius:14px;padding:16px 20px;margin:0 0 22px;background:#fffaeb}"
     ".badges h3{margin:0 0 10px;font-size:.95rem;letter-spacing:.06em;color:#8a6d00}.bcount{float:right}"
     ".blist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}"
