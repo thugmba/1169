@@ -5,3 +5,6 @@ __pycache__/
 
 /.quarto/
 **/*.quarto_ipynb
+
+# instructor-only notes (answer keys)
+instructor/
