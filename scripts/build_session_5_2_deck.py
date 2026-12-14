@@ -203,6 +203,17 @@ def build() -> str:
         '<div class="q">"Can the AI agent do the job I repeat every week, in the same way every time, without me pasting the same long prompt?"</div>'
         '<div class="foot">Tool: Google Antigravity | Practice files: Skills Lab starter folder (ZIP) | Web worksheet</div></section>')
 
+    # Contents
+    add("Contents", "Today's map", "Three hours. One lesson, one practice setup, three exercises.",
+        table_html(["", "Part", "What you do", "When"], [
+            ["**1**", "**Lesson**", "Why saved prompts fail, the words you need, and how the agent uses a skill", "Hour 1, 20 min"],
+            ["**2**", "**Practice setup (W1-W3)**", "Command Prompt (Mac: Terminal) and Notepad (Mac: TextEdit). Send each result to Teams.", "Hour 1, 30 min"],
+            ["**3**", "**Exercise 1: My first skill**", "Install `tea-shop-voice`, compare before and after, change it, test when it starts", "Hour 2, 25 min"],
+            ["**4**", "**Exercise 2: Supporting files**", "`expense-checker` with a policy file, `sales-brief` with a template and a script", "Hours 2-3, 45 min"],
+            ["**5**", "**Exercise 3: Your own skill**", "Mia's planner as a skill, build and test your own skill, skill swap", "Hour 3, 30 min"],
+            ["**6**", "**Finish**", "Troubleshooting, submit the worksheet", "End of class"],
+        ]))
+
     # 2. Problem
     add("Problem first", "What problem are we solving?", "Kevin, shift manager at Pearl Lane Tea, a small bubble tea shop (fictional)",
         '<div class="grid two">'
@@ -226,9 +237,13 @@ def build() -> str:
         + '<p class="big-note">A saved prompt helps only the person who remembers to paste it.<br>A skill stays in the workspace, and the agent finds it by itself.</p>')
 
     # 4. Goal and plan
-    goal = bl["Goal"].strip()
     add("Goal", "Today's goal and plan", "Three hours, mostly hands-on.",
-        f'<p style="font-size:26px">{md_inline(goal)}</p>'
+        f'<p style="font-size:24px;margin:0 0 4px">{md_inline("**Goal:** turn a job you repeat into an **agent skill**: a folder of instructions the AI agent finds and uses by itself.")}</p>'
+        + '<div style="font-size:21px;columns:2;margin:0 0 10px">' + ul([
+            "**Install** skills and test when they start",
+            "**Change** their rules in one file",
+            "**Add** supporting files: a policy, a template, a script",
+            "**Build** and test your own skill"]) + "</div>"
         + table_html(["Time", "What you do", "Skill you use or build"], [
             ["Hour 1: 20 min lesson + 30 min practice setup", "Learn the words. Practice Command Prompt (Mac: Terminal) and Notepad (Mac: TextEdit): basic, medium, advanced.", "`hello.txt`, `hello-skill`"],
             ["Hour 2: Exercise 1 (25 min) + Exercise 2, Steps 6-7 (25 min)", "Install your first skill and test it. Check expenses with a policy file, then change the policy.", "`tea-shop-voice`, `expense-checker`"],
