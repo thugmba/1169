@@ -1,0 +1,24 @@
+SESSION 5.2 SKILLS LAB - START HERE
+
+You need the Google Antigravity app (not Antigravity IDE), your file manager
+(File Explorer on Windows, Finder on Mac), and a text editor (Notepad or TextEdit).
+
+1. In this folder you should see:
+     .agents/skills/   <- installed skills go here (empty at the start)
+     inputs/           <- the files you give to the agent
+     output/           <- the agent saves reports here
+     skill_library/    <- skills that are NOT installed yet
+     START_HERE.txt
+   Mac: if you cannot see .agents, press Cmd+Shift+. (period) in Finder.
+
+2. In Antigravity, add a new project with THIS folder (Skills_Lab):
+   left sidebar > new project (next to Projects) > Add Folder > Create.
+   In a new conversation, keep the permission menu (shield icon) on Request Review.
+
+3. Follow the steps in the Session 5.2 web worksheet.
+
+To install a skill: copy its folder from skill_library and paste it into .agents/skills.
+To change a skill: edit the copy in .agents/skills (never the one in skill_library),
+save it, then click + New Conversation in Antigravity.
+
+All companies, people, and numbers in this folder are fictional, for class practice.

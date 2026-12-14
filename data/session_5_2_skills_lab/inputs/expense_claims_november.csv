@@ -1,0 +1,25 @@
+claim_id,employee,expense_date,submit_date,category,amount_ntd,people,receipt,manager_approval,note
+E01,Amy Lin,2026-11-03,2026-11-05,Supplies,1850,,Yes,No,"Paper cups and straws, 2 boxes"
+E02,Ben Chen,2026-11-04,2026-11-06,Staff meal,220,1,Yes,No,Lunch during inventory day
+E03,Chloe Wu,2026-11-05,2026-11-07,Staff meal,390,1,Yes,No,"Dinner, late shift"
+E04,David Huang,2026-11-06,2026-11-08,Taxi,260,,Yes,No,"Taxi home after closing work, left the shop at 21:50"
+E05,Eva Tsai,2026-11-07,2026-11-10,Taxi,180,,No,No,Taxi to the bank at 14:00 to deposit cash
+E06,Amy Lin,2026-11-08,2026-11-09,Client meal,2100,4,Yes,No,Lunch with our tea leaf supplier
+E07,Ben Chen,2026-11-10,2026-11-12,Client meal,1600,,Yes,No,Dinner with a cafe owner about a joint event
+E08,Chloe Wu,2026-10-02,2026-11-12,Training,1200,,Yes,No,Latte art workshop fee
+E09,David Huang,2026-11-11,2026-11-13,Supplies,3600,,Yes,No,New blender for the shop
+E10,Eva Tsai,2026-11-12,2026-11-14,Supplies,3200,,Yes,Yes,Ice machine repair
+E11,Amy Lin,2026-11-12,2026-11-14,Other,600,,Yes,No,Parking ticket near the supplier warehouse
+E12,Ben Chen,2026-11-13,2026-11-15,Staff meal,150,1,No,No,Breakfast before a morning delivery
+E13,Chloe Wu,2026-11-14,2026-11-16,Client meal,3000,4,Yes,No,"Dinner with the mall manager, includes 2 bottles of wine"
+E14,David Huang,2026-11-15,2026-11-18,Taxi,320,,No,No,Carrying 20 kg of tapioca pearls from the supplier
+E15,Eva Tsai,2026-11-16,2026-11-17,Supplies,480,,Yes,No,Cleaning supplies for the shop
+E16,Amy Lin,2026-11-17,2026-11-19,Other,890,,Yes,No,New phone case
+E17,Ben Chen,2026-11-18,2026-11-20,Taxi,240,,Yes,No,
+E18,Chloe Wu,2026-11-19,2026-11-21,Staff meal,500,2,Yes,No,Lunch for two staff on festival day
+E19,David Huang,2026-11-20,2026-11-22,Training,2500,,Yes,No,Food safety certificate course
+E20,Eva Tsai,2026-11-21,2026-11-23,Staff meal,260,1,No,No,"Dinner, inventory night"
+E21,Amy Lin,2026-11-24,2026-11-25,Supplies,5400,,Yes,Yes,Two new tea brewing urns
+E22,Ben Chen,2026-11-25,2026-11-26,Client meal,1100,2,Yes,No,Lunch with a university club leader about a student discount
+E23,Chloe Wu,2026-11-26,2026-11-28,Taxi,210,,Yes,No,"Taxi home after closing work, left the shop at 22:10"
+E24,David Huang,2026-10-20,2026-11-30,Supplies,760,,Yes,No,Napkins and cup lids

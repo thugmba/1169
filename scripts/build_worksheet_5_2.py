@@ -1,0 +1,491 @@
+#!/usr/bin/env python3
+"""Build the Session 5.2 web worksheet (HTML).
+
+Usage: python3 scripts/build_worksheet_5_2.py
+Output: worksheets/Session_5_2_Worksheet.html
+
+The page reuses the CSS of the Session 5.1 web worksheet, so both
+worksheets look the same. Answers are kept in the browser (localStorage),
+pasting into answer fields is blocked, and Print / Save as PDF shows the
+typed answers as plain text.
+"""
+
+from __future__ import annotations
+
+import re
+from html import escape
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+CSS_SOURCE = ROOT / "worksheets" / "Session_5_1_Worksheet.html"
+OUT = ROOT / "worksheets" / "Session_5_2_Worksheet.html"
+FILE_NAME = "FirstName_StudentID_M5_2_Worksheet.pdf"
+FILE_EXAMPLE = "James_S1234567_M5_2_Worksheet.pdf"
+STORAGE_KEY = "session-5-2-worksheet-v1"
+
+css = re.search(r"<style>(.*?)</style>", CSS_SOURCE.read_text(encoding="utf-8"), re.S).group(1)
+css += "\n.optional{border:1px dashed var(--line);border-radius:12px;padding:14px 18px;margin-top:18px;background:#fbfcfd}\n.optional>strong{display:block;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}\n"
+
+_field = 0
+_answer_no = 0
+
+
+def fid() -> str:
+    global _field
+    _field += 1
+    return f"f{_field}"
+
+
+def md(text: str) -> str:
+    """Escape text, then turn **bold** and `code` into HTML."""
+    out = escape(text)
+    out = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", out)
+    out = re.sub(r"`(.+?)`", r"<code>\1</code>", out)
+    return out
+
+
+def field(kind: str, label: str, rows: int = 2) -> str:
+    i = fid()
+    lab = f'<label class="sr-only" for="{i}">{escape(label)}</label>'
+    if kind == "yesno":
+        return lab + f'<select id="{i}" name="{i}"><option value="">Select</option><option>Yes</option><option>No</option></select>'
+    if isinstance(kind, tuple):
+        opts = "".join(f"<option>{escape(o)}</option>" for o in kind)
+        return lab + f'<select id="{i}" name="{i}"><option value="">Select</option>{opts}</select>'
+    return lab + f'<textarea id="{i}" name="{i}" rows="{rows}"></textarea>'
+
+
+def answer_head(title: str) -> str:
+    global _answer_no
+    _answer_no += 1
+    return (f'<h3 class="write"><span class="wnum">{_answer_no}</span><span class="wtag">Your answer</span>'
+            f'<span class="wtitle">{md(title)}</span></h3>')
+
+
+def table(title: str, headers: list[str], example: list[str] | None, rows: list[list]) -> str:
+    """rows: list of cells; a cell is a fixed string or a ('text'|'yesno'|tuple, ) spec."""
+    h = answer_head(title)
+    h += '<div class="table-wrap"><table><thead><tr>' + "".join(f"<th>{md(x)}</th>" for x in headers) + "</tr></thead><tbody>"
+    if example:
+        h += '<tr class="example-row">' + "".join(f"<td>{md(x)}</td>" for x in example) + "</tr>"
+    for r, row in enumerate(rows, 1):
+        h += "<tr>"
+        for c, cell in enumerate(row):
+            if isinstance(cell, str):
+                h += f"<td>{md(cell)}</td>"
+            else:
+                h += f"<td>{field(cell[0], f'{title}, row {r}, {headers[c]}')}</td>"
+        h += "</tr>"
+    return h + "</tbody></table></div>"
+
+
+def box(title: str, example: str | None = None, rows: int = 3) -> str:
+    h = answer_head(title)
+    if example:
+        h += f'<div class="example" aria-label="Example">{md(example)}</div>'
+    return h + field("text", title, rows)
+
+
+def prompt(label: str, text: str) -> str:
+    body = "<br>".join(escape(line) for line in text.strip().split("\n"))
+    return f'<p class="box-label">{md(label)}</p><div class="prompt" aria-label="Prompt to copy"><p>{body}</p></div>'
+
+
+def reference(label: str, text: str) -> str:
+    body = "<br>".join(md(line) for line in text.strip().split("\n"))
+    return f'<p class="box-label">{md(label)}</p><div class="reference" aria-label="Example"><p>{body}</p></div>'
+
+
+def step(no: int, title: str, minutes: str, todo: list[str], *body: str) -> str:
+    items = "".join(f"<li>{md(t)}</li>" for t in todo)
+    return (f'<section class="card"><h2 class="step step-head"><span class="step-no">{no}</span>'
+            f'<span class="step-title">{md(title)}</span><span class="step-time">{minutes}</span></h2>'
+            f'<p class="todo-label">What to do</p><ol class="todo">{items}</ol>' + "".join(body) + "</section>")
+
+
+def part(title: str) -> str:
+    return f'<div class="part"><h2>{md(title)}</h2></div>'
+
+
+def card(title: str, inner: str) -> str:
+    return f'<section class="card"><h2>{md(title)}</h2>{inner}</section>'
+
+
+def ol_html(items: list[str]) -> str:
+    return '<ol class="todo">' + "".join(f"<li>{md(i)}</li>" for i in items) + "</ol>"
+
+
+def ul(items: list[str], cls: str = "list") -> str:
+    return f'<ul class="{cls}">' + "".join(f"<li>{md(i)}</li>" for i in items) + "</ul>"
+
+
+T, YN = ("text",), ("yesno",)
+NEW = "In Antigravity, click **+ New Conversation**."
+
+sections: list[str] = []
+add = sections.append
+
+# ---------------- name ----------------
+add('<section class="card">' + table("Your name and student ID", ["First name", "Student ID", "Date (YYYY/MM/DD)"],
+                                     ["Example: James", "S1234567", "2026/12/21"], [[T, T, T]]) + "</section>")
+
+add(card("Words to know", ul([
+    "**AI agent:** an AI that can read files, write files, and run commands on your computer, not only chat. The agent in Antigravity is an AI agent.",
+    "**Workspace:** the folder you add to your Antigravity project. Today it is `Skills_Lab`.",
+    "**Skill:** a folder of written instructions that the agent uses by itself when your request matches it. Like a work manual for a new staff member.",
+    "**SKILL.md:** the main file of a skill. The header (between two `---` lines) has the name and the description. The body has the steps, rules, and output format.",
+    "**Description:** the sentence the agent reads to decide if it uses the skill. It says what the skill does, when to use it, and when not to use it.",
+    "**Install:** copy a skill folder into `.agents/skills`. Then start a new conversation.",
+    "**Workspace skill / global skill:** a workspace skill is saved in `.agents\\skills` in the project folder and works only in that project. A global skill is saved in `.gemini\\config\\skills` in your user folder and works in every project.",
+    "**Command Prompt (cmd):** a Windows window where you type commands. On a Mac, the same tool is called Terminal.",
+    "**Skill tag:** the last line `[Skill used: skill-name]`. If you see it, the skill was used.",
+])))
+
+add(card("Two things you will do many times", '<p class="box-label">Install a skill (File Explorer on Windows, Finder on Mac)</p>' + ol_html([
+    "Open `Skills_Lab/skill_library`. Right-click the skill folder > **Copy**.",
+    "Open `Skills_Lab/.agents/skills`. Right-click an empty space > **Paste** (Mac: **Paste Item**).",
+    "Check the path, for example `.agents/skills/tea-shop-voice/SKILL.md`. Then click **+ New Conversation** in Antigravity.",
+]) + '<p class="box-label">Change a skill file (Notepad on Windows, TextEdit on Mac)</p>' + ol_html([
+    "Change only the copy in `.agents/skills`, never the one in `skill_library`.",
+    "Right-click the file > **Open with** > **Notepad** (Windows), or **Open With** > **TextEdit** (Mac, with Smart Quotes and Smart Dashes turned off, as in W1).",
+    "Make the change. Save it (**Ctrl+S** or **Cmd+S**) and close the file. Then click **+ New Conversation** in Antigravity.",
+])))
+
+
+# ---------------- Practice setup ----------------
+add(part("Practice Setup (Hour 1): Command Prompt and Notepad"))
+
+add(step("W1", "Basic: write and save your first text file", "10 min", [
+    "**Windows:** In File Explorer, open **Documents**. Right-click an empty space > **New** > **Folder**, and name it `cmd_practice`. Open the folder, click the address bar at the top, type `cmd`, and press **Enter**. A black Command Prompt window opens. Its prompt line ends with `cmd_practice>`.",
+    "**Mac:** In Finder, open **Documents**, right-click > **New Folder**, and name it `cmd_practice`. Press **Cmd+Space**, type `Terminal`, and press **Return**. Type `cd ` (cd and a space), drag the `cmd_practice` folder into the Terminal window, and press **Return**. Then open TextEdit once and turn off **Edit > Substitutions > Smart Quotes** and **Smart Dashes**.",
+    "Open a new file in the text editor with the command for your computer (below). **Windows:** Notepad shows \"Cannot find the ...\\hello.txt file. Do you want to create a new file?\" Read the path first. If it ends with `cmd_practice\\hello.txt`, click **Yes**. If not (for example, `C:\\Users\\[your name]\\hello.txt`), click **No**, close Command Prompt, and open it again from the address bar of `cmd_practice`.",
+    "Type the three lines below. Save (**Ctrl+S** or **Cmd+S**) and close the editor.",
+    "Run the check commands. You should see `hello.txt` and your three lines.",
+], prompt("Windows commands (type one line, press Enter, then the next)", "notepad hello.txt\ndir\ntype hello.txt"),
+   prompt("Mac commands (type one line, press Return, then the next)", "touch hello.txt\nopen -e hello.txt\nls\ncat hello.txt"),
+   reference("The message you see in Windows 11 (example)", "Notepad\nCannot find the C:\\Users\\James\\Documents\\cmd_practice\\hello.txt file.\nDo you want to create a new file?      [ Yes ]  [ No ]\nThe path ends with cmd_practice\\hello.txt, so click Yes."),
+   reference("Text to type in the file", "Hello, my name is [your first name].\nToday I am learning agent skills.\nThis file was made with Notepad."),
+   box("W1: the prompt line in your Command Prompt or Terminal window", "Example (Windows): C:\\Users\\James\\Documents\\cmd_practice>", 2),
+   table("W1: my check", ["Check", "Yes / No"], None, [
+       ["`dir` (Mac: `ls`) shows `hello.txt`.", YN],
+       ["`type hello.txt` (Mac: `cat hello.txt`) shows my three lines.", YN],
+       ["I can also see `hello.txt` in File Explorer or Finder.", YN],
+   ])))
+
+add(step("W2", "Medium: build a skill folder with commands", "10 min", [
+    "Stay in `cmd_practice`. Make the folders with one command, then make and open SKILL.md (commands below).",
+    "Type the SKILL.md text below exactly. Save and close.",
+    "Run the check commands. The last line of the list must end with `hello-skill\\SKILL.md` (Mac: `hello-skill/SKILL.md`), and the first and fourth lines of the file must be exactly `---`.",
+    "Why commands? Notepad's **Save As** can add `.txt` and make `SKILL.md.txt`. The agent does not read that file.",
+], prompt("Windows commands", "mkdir .agents\\skills\\hello-skill\nnotepad .agents\\skills\\hello-skill\\SKILL.md\ndir /s /b .agents\ntype .agents\\skills\\hello-skill\\SKILL.md"),
+   prompt("Mac commands", "mkdir -p .agents/skills/hello-skill\ntouch .agents/skills/hello-skill/SKILL.md\nopen -e .agents/skills/hello-skill/SKILL.md\nfind .agents\ncat .agents/skills/hello-skill/SKILL.md"),
+   reference("Text to type in SKILL.md", "---\nname: hello-skill\ndescription: Says hello in a friendly way. Use when the user writes \"hello skill\". Don't use for other requests.\n---\nAnswer with one sentence: \"Hello from my first skill!\"\nEnd with: [Skill used: hello-skill]"),
+   box("W2: the last line of `dir /s /b .agents` (Mac: `find .agents`)", "Example: C:\\Users\\James\\Documents\\cmd_practice\\.agents\\skills\\hello-skill\\SKILL.md", 2),
+   table("W2: my check", ["Check", "Yes / No"], None, [
+       ["The file name is `SKILL.md`, not `SKILL.md.txt`.", YN],
+       ["The first and fourth lines are exactly `---` (three short dashes, not a long dash).", YN],
+   ])))
+
+add(step("W3", "Advanced: back up, change, and compare a skill", "10 min", [
+    "Go into the skill folder and make a backup copy (commands below).",
+    "Open SKILL.md. Change \"Hello from my first skill!\" to \"Hello from [your first name]'s skill!\". Put the cursor at the end of the last line and press **Enter** once. Save and close.",
+    "Add one rule with the `echo` command. `>>` adds text at the end of the file.",
+    "Compare the backup with the new file. Only your two changes should appear.",
+    "Go back up three folders and list every file you made today.",
+], prompt("Windows commands", "cd .agents\\skills\\hello-skill\ncopy SKILL.md SKILL_backup.txt\nnotepad SKILL.md\necho Answer in English.>> SKILL.md\nfc SKILL_backup.txt SKILL.md\ncd ..\\..\\..\ndir /s /b"),
+   prompt("Mac commands", "cd .agents/skills/hello-skill\ncp SKILL.md SKILL_backup.txt\nopen -e SKILL.md\necho \"Answer in English.\" >> SKILL.md\ndiff SKILL_backup.txt SKILL.md\ncd ../../..\nfind ."),
+   reference("How to read the result", "Windows (fc): old lines are under the line that ends with SKILL_backup.txt, and new lines are under the line that ends with SKILL.MD.\nMac (diff): old lines start with <, and new lines start with >.\nIf \"Answer in English.\" is joined to the line above it, you did not press Enter at the end of the file: open it, put the rule on its own line, and save."),
+   box("W3: the new lines that fc or diff showed", "Example: Answer with one sentence: \"Hello from James's skill!\" / Answer in English.", 2),
+   table("W3: my check", ["Check", "Yes / No"], None, [
+       ["The compare result shows my new hello sentence.", YN],
+       ["\"Answer in English.\" is on its own line.", YN],
+       ["Nothing else changed.", YN],
+   ])))
+
+# ---------------- Hour 2 ----------------
+add(part("Exercise 1 (Hour 2): My First Skill"))
+
+add(step(1, "Open the Skills Lab in Antigravity", "5 min", [
+    "Download the Skills Lab ZIP file from the Session 5.2 lecture page and unzip it (Windows: right-click > **Extract All**; Mac: double-click).",
+    "Open `Skills_Lab` in File Explorer (Windows) or Finder (Mac). Find `.agents`, `inputs`, `output`, `skill_library`, and `START_HERE.txt`. **Mac:** if you cannot see `.agents`, press **Cmd+Shift+.** (period). **Windows:** turn on **View > Show > File name extensions**.",
+    "Open the Antigravity app. In the left sidebar, add a new project (the new project button next to **Projects**). Click **Add Folder**, select `Skills_Lab` (the folder that contains `START_HERE.txt`), and click **Create**.",
+    "Click **+ New Conversation**. Under the message box, check: the folder menu shows `Skills_Lab`, the next menu shows **Local Checkout**, and the permission menu (shield icon) shows **Request Review**. If it shows **Turbo**, change it.",
+], table("Step 1: my setup check", ["Check", "Yes / No"], ["Example: I unzipped the file.", "Yes"], [
+    ["I can see `.agents`, `inputs`, `output`, and `skill_library` in my file manager.", YN],
+    ["The folder `.agents/skills` is empty.", YN],
+    ["My Antigravity project uses the folder `Skills_Lab` (not the folder above it).", YN],
+    ["The permission menu shows **Request Review** (not Turbo).", YN],
+])))
+
+CHECKS = [
+    'Does it use "We apologize for any inconvenience" or "Your satisfaction is our top priority"?',
+    "Does it offer a money refund?",
+    'Does it give health advice (for example, "check your blood sugar")?',
+    'Does it end with "Warm regards, Pearl Lane Tea Team"?',
+    "Is the last line `[Skill used: tea-shop-voice]`?",
+]
+
+add(step(2, "Before: a reply without a skill", "5 min", [
+    "The skill is **not** installed yet. " + NEW,
+    "Copy the request below and send it.",
+    "Answer the five checks about the agent's reply.",
+], prompt("Request (send in a new conversation)",
+          'Do not open or search any files. Write a reply in the chat to this message from a customer of our bubble tea shop: "I asked for 30% sugar, but my Classic Milk Tea was full sugar. I have diabetes. This is not OK."\nAnswer in English.'),
+   table("Step 2: Before (no skill)", ["Check", "Yes / No"], None, [[c, YN] for c in CHECKS])))
+
+add(step(3, "Install the skill, find where it is saved, and try again", "7 min", [
+    "Install `tea-shop-voice`: copy it from `skill_library` and paste it into `.agents/skills` (see \"Two things you will do many times\").",
+    "Check where the skill is saved with Command Prompt. In File Explorer, open `Skills_Lab`, click the address bar at the top, type `cmd`, and press **Enter**. A Command Prompt window opens in this folder. Type Command 1 and press **Enter**. **Mac:** open **Terminal**, type `cd ` (with a space), drag the `Skills_Lab` folder into the window, press **Return**, and use the Mac commands.",
+    "Type the last line of the result into the first yellow field. Then type Command 2 to check for global skills (skills saved in your user folder, which work in every project).",
+    "Open SKILL.md in Notepad or TextEdit and read it: the description at the top, then the shop facts and the voice rules. Close it without changes.",
+    NEW + " Send the request below.",
+    "Answer the same five checks. Then compare the Before and After answers.",
+], prompt("Command 1: workspace skills (type in Command Prompt, not in Antigravity)", "dir /s /b .agents\\skills"),
+   reference("Example result of Command 1 (your user name and folder will be different)",
+             "C:\\Users\\James\\Downloads\\session_5_2_skills_lab\\Skills_Lab\\.agents\\skills\\tea-shop-voice\nC:\\Users\\James\\Downloads\\session_5_2_skills_lab\\Skills_Lab\\.agents\\skills\\tea-shop-voice\\SKILL.md\nIf you see File Not Found or no SKILL.md, the skill is not in the right place. Check the copy and paste again."),
+   prompt("Command 2: global skills (type in Command Prompt)", "dir \"%USERPROFILE%\\.gemini\\config\\skills\""),
+   prompt("Mac (Terminal): Command 1, then Command 2", "find .agents/skills\nls ~/.gemini/config/skills"),
+   box("Step 3: the last line of the Command 1 result", "Example: C:\\Users\\James\\Downloads\\session_5_2_skills_lab\\Skills_Lab\\.agents\\skills\\tea-shop-voice\\SKILL.md", 2),
+   table("Step 3: where skills are saved", ["Check", "Yes / No"], None, [
+       ["The last line ends with `.agents\\skills\\tea-shop-voice\\SKILL.md` (Mac: `.agents/skills/tea-shop-voice/SKILL.md`).", YN],
+       ["Command 2 said the folder cannot be found (no global skills).", YN],
+   ]),
+   prompt("Request (send in a new conversation)", "Reply to Message 2 in inputs/customer_messages.txt.\nAnswer in English."),
+   table("Step 3: After (with the skill)", ["Check", "Yes / No"], None, [[c, YN] for c in CHECKS]),
+   reference("Answer key (read after you check)",
+             "After: no banned phrase, no refund, no health advice, the sign-off is \"Warm regards, Pearl Lane Tea Team\", and the last line is the skill tag. A good reply offers to remake the drink with 30% sugar.\nIf the tag is missing: check the path, start a new conversation, and send the request again.")))
+
+add(step(4, "Change the skill", "4 min", [
+    "Open `.agents/skills/tea-shop-voice/SKILL.md` in Notepad or TextEdit.",
+    "In rule 6, change \"Pearl Lane Tea Team\" to your first name and the shop, for example \"James, Pearl Lane Tea\".",
+    "Under rule 6, add rule 7 of your own. Write it as one clear sentence.",
+    "Save the file (**Ctrl+S** or **Cmd+S**) and close it. " + NEW + " Send the request below.",
+    "Answer the three checks.",
+], prompt("Request (send in a new conversation)", "Reply to Message 3 in inputs/customer_messages.txt.\nAnswer in English."),
+   box("Step 4: my rule 7, as I wrote it in SKILL.md", "Example: 7. End every reply by inviting the customer to visit again.", 2),
+   table("Step 4: did the change work?", ["Check", "Yes / No"], None, [
+       ["The sign-off has my first name.", YN],
+       ["The reply follows my rule 7.", YN],
+       ["The reply does not promise how long the Taro Smoothie stays on the menu.", YN],
+   ])))
+
+add(step(5, "Trigger test: does the skill start at the right time?", "4 min", [
+    "Send each request in its **own new conversation**.",
+    "For each one, write if the tag `[Skill used: tea-shop-voice]` appeared.",
+    "If T2 shows the tag, the skill started on the wrong request. Read the \"Don't use for\" part of the description again.",
+], prompt("T1", "A customer wrote on LINE: \"Do you have any dairy-free drinks? I can't drink cow's milk.\" What should we answer?\nAnswer in English."),
+   prompt("T2", "Write a 3-sentence email to our milk supplier asking for next month's price list.\nAnswer in English."),
+   prompt("T3", "Reply to Message 1 in inputs/customer_messages.txt.\nAnswer in English."),
+   table("Step 5: my trigger test", ["Request", "Should the skill start?", "Did the tag appear?", "Is the answer correct?"],
+         None, [
+             ["T1 (dairy-free)", "Yes", YN, (("Yes: offers oat milk, plus NT$15", "No"),)],
+             ["T2 (supplier email)", "No", YN, (("Yes: a normal email, no shop voice rules", "No"),)],
+             ["T3 (late order)", "Yes", YN, (("Yes: offers a free drink coupon, no refund", "No"),)],
+         ])))
+
+# ---------------- Hour 2 ----------------
+add(part("Exercise 2 (Hours 2-3): Skills with Supporting Files"))
+
+add(step(6, "Expense checker: a skill with a policy file", "15 min", [
+    "Install `expense-checker`. Open its folder in `.agents/skills`: the file `references/expense_policy.md` has the company's six rules. Read them.",
+    NEW + " Send the request below.",
+    "Copy the four summary numbers from the agent's answer into the yellow fields. Compare them with the answer key.",
+    "If a number is different, find the claim that is different (full answer key: Session 5.2 lecture page, Answer key 2) and send the follow-up request.",
+], prompt("Request (send in a new conversation)", "Check the expense claims in inputs/expense_claims_november.csv.\nAnswer in English."),
+   prompt("Follow-up (only if a claim is different)", "Claim [ID]: which rule did you use? Quote the rule from the policy.\nAnswer in English."),
+   table("Step 6: the agent's summary", ["Summary line", "The agent's answer", "Answer key", "Same?"], None, [
+       ["Claims checked", T, "24", YN],
+       ["Problem claims", T, "10", YN],
+       ["Total amount of problem claims", T, "NT$11,200", YN],
+       ["Cannot decide", T, "2 (E07, E17)", YN],
+   ]),
+   box("Step 6: claims the agent got wrong (missed or added), with the claim ID. Write \"None\" if all are correct.",
+       "Example: E18 was added. It is NT$500 for 2 people, so NT$250 each, which the policy allows.", 2)))
+
+add(step(7, "Change the policy, not the prompt", "10 min", [
+    "The owner raises the staff meal limit. Open `.agents/skills/expense-checker/references/expense_policy.md` in Notepad or TextEdit.",
+    "In Rule 3, change \"Staff meal: at most NT$250 per person.\" to \"Staff meal: at most NT$400 per person.\" Save the file.",
+    NEW + " Send the same request as in Step 6.",
+    "Answer the questions. You changed one file and did not change your request.",
+], prompt("Request (send in a new conversation)", "Check the expense claims in inputs/expense_claims_november.csv.\nAnswer in English."),
+   table("Step 7: after the policy change", ["Question", "The agent's answer"],
+         ["Example: Did the agent use the new NT$400 limit?", "Yes"], [
+             ["How many problem claims are there now?", T],
+             ["What is the new total amount of problem claims?", T],
+             ["Which claim left the list?", T],
+             ["Which rule(s) does claim E20 break now?", T],
+         ])))
+
+add(step(8, "Sales brief: a skill with a template and a script", "12 min", [
+    "Install `sales-brief`. Open its folder in `.agents/skills`: `resources/brief_template.html` is the page layout, and `scripts/make_brief.py` is a Python script that calculates the numbers.",
+    NEW + " Send the request below.",
+    "The skill first checks if Python is installed. If the agent asks for permission to run a command, read it: it should start with `python` or `python3`. Then allow it.",
+    "In File Explorer or Finder, open `Skills_Lab/output` and double-click the new HTML file. It opens in your web browser.",
+    "Compare the brief with the answer key.",
+], prompt("Request (send in a new conversation)", "Make a sales brief from inputs/sales_october.csv.\nAnswer in English."),
+   (h_method := field(("Method: Script (Python)", "Method: Template (no Python)"), "Step 8: method used")),
+   table("Step 8: my check of the October brief", ["Number", "In the brief", "Answer key", "Same?"], None, [
+       ["Total revenue", T, "NT$284,000", YN],
+       ["Total gross profit", T, "NT$163,240", YN],
+       ["Drink with the highest gross profit", T, "Brown Sugar Milk Tea, NT$54,180", YN],
+       ["Drink with the lowest margin", T, "Taro Smoothie, 22.2%", YN],
+   ])))
+# put the method field under its own numbered heading (renumbered at the end)
+sections[-1] = sections[-1].replace(h_method, answer_head("Step 8: the method the agent used (it says Method: Script or Method: Template)") + h_method)
+
+add(step(9, "Reuse the skill for November", "8 min", [
+    NEW + " Send the request below. You do not explain the layout again: the skill has it.",
+    "Open the November brief next to the October brief. Compare the layout and the numbers.",
+    "Write one change from October to November that the briefs show, with numbers.",
+], prompt("Request (send in a new conversation)", "Make a sales brief from inputs/sales_november.csv.\nAnswer in English."),
+   table("Step 9: my check of the November brief", ["Check", "In the brief", "Answer key", "Same?"], None, [
+       ["Same layout as October (same sections, chart, and table)?", YN, "Yes", "-"],
+       ["Total revenue", T, "NT$299,150", YN],
+       ["Total gross profit", T, "NT$164,300", YN],
+       ["Drink with the highest gross profit", T, "Classic Milk Tea, NT$48,400 (only NT$20 above Brown Sugar Milk Tea)", YN],
+   ]),
+   box("Step 9: one change from October to November, with numbers",
+       "Example: Cups sold went up from 4,190 to 4,360, but the overall margin went down from 57.5% to 54.9%.", 2),
+   '<div class="optional"><strong>Optional: only if Step 8 said Method: Script</strong>'
+   + prompt("Request (send in a new conversation)",
+            "Make the November brief again with the Template method. Do not run Python. Save it as output/sales_brief_november_template.html.\nAnswer in English.")
+   + box("Optional: compare the two November briefs. Which one would you give to the owner, and why?",
+         "Example: The script version, because a program calculated the numbers and they match the answer key. The template version had one wrong total.", 2)
+   + "</div>"))
+
+# ---------------- Hour 3 ----------------
+add(part("Exercise 3 (Hour 3): Build Your Own Skill"))
+
+add(step(10, "Mia's weekly plan as a skill", "3 min", [
+    "Install `deadline-planner`. It is Mia's planning template from Session 5.1, written as a skill.",
+    NEW + " Send Request 1. The skill has the rule \"If the user did not give today's day, ask for it.\" So the agent should ask you.",
+    "When it asks, send Request 2 in the same conversation.",
+    "Answer the three checks.",
+], prompt("Request 1 (send in a new conversation)", "Plan my week from inputs/announcements_week1.txt.\nAnswer in English."),
+   prompt("Request 2 (send in the same conversation, after the agent asks)", "Today is Monday.\nAnswer in English."),
+   table("Step 10: my check of the planner skill", ["Check", "Yes / No"], None, [
+       ["Did the agent ask what day it is before it made the plan?", YN],
+       ["Does Statistics Homework 4 say \"Not stated\" for the due date?", YN],
+       ["Is there a question for the teacher about Statistics Homework 4?", YN],
+   ])))
+
+add(step(11, "Plan your own skill", "5 min", [
+    "Choose one job that you or a company repeats, with the same kind of input each time. Ideas: meeting notes to a table of actions; a job posting check for unfair words; a polite English email from short notes; a product review to a summary with a score; your own weekly study plan.",
+    "Write the name with small letters and hyphens, for example `meeting-actions`.",
+    "Write the description with three parts: **what** it does, **when** to use it (the words people use when they need it), and **when not** to use it.",
+    "Write three test requests: two that should start the skill and one similar request that should not.",
+], box("Step 11: the job I repeat, and the input it starts from",
+       "Example: After every group meeting, I turn our messy notes into a list of who does what by when. Input: the notes from the meeting.", 2),
+   box("Step 11: skill name", "Example: meeting-actions", 1),
+   box("Step 11: description (what, when, when not)",
+       "Example: Turns meeting notes into a table of actions with the owner and the due date. Use when asked to list actions, tasks, or next steps from meeting notes or minutes. Don't use for writing a meeting agenda or an email.", 3),
+   box("Step 11: output format",
+       "Example: A table: Action | Owner | Due date. If the owner or the due date is not in the notes, write \"Not stated\". Then one line: Next meeting.", 2),
+   table("Step 11: my three test requests", ["#", "Request", "Should the skill start?"],
+         ["Ex.", "Make an action list from these meeting notes: ... Answer in English.", "Yes"], [
+             ["1", T, "Yes"],
+             ["2", T, "Yes"],
+             ["3", T, "No"],
+         ])))
+
+add(step(12, "Build and test your skill", "10 min", [
+    "Install `my-skill-template`. In File Explorer or Finder, right-click the new folder in `.agents/skills` > **Rename**, and type your skill name from Step 11.",
+    "Open its SKILL.md in Notepad or TextEdit. Write the same name in the `name:` line. Replace every part in [square brackets] with your own words: the description, steps, output format, and rules. Keep the skill tag line, with your skill name. Save the file. Then run `dir /s /b .agents\\skills` in Command Prompt and check that your SKILL.md is listed.",
+    "Send each test request from Step 11 in its own new conversation. Add any input the request needs (for example, the meeting notes).",
+    "If a test fails, change the description or the steps, save, and test again in a new conversation. Write what you changed.",
+], table("Step 12: my test results", ["#", "Did the tag appear?", "Did the answer follow my output format?", "If it failed: what I changed in SKILL.md"],
+         ["Ex.", "No", "-", "Added \"next steps\" and \"to-do list\" to the description"], [
+             ["1", YN, (("Yes", "No", "Not used"),), T],
+             ["2", YN, (("Yes", "No", "Not used"),), T],
+             ["3", YN, (("Yes", "No", "Not used"),), T],
+         ])))
+
+add(step(13, "Skill swap", "10 min", [
+    "Switch laptops with a partner. Your partner may **not** open your SKILL.md.",
+    "Tell your partner in one sentence what your skill does. Your partner writes and sends two requests of their own, each in a new conversation.",
+    "Switch back. Ask your partner for the results and one suggestion, and write them below.",
+    "Change one thing in your skill because of the suggestion. Save it and test it once more.",
+], table("Step 13: my partner's test of my skill", ["Partner's request (short)", "Did the tag appear?", "Did the answer follow my output format?"],
+         ["Example: \"What do we need to do after today's meeting? Notes: ...\"", "No", "-"], [
+             [T, YN, (("Yes", "No", "Not used"),)],
+             [T, YN, (("Yes", "No", "Not used"),)],
+         ]),
+   box("Step 13: my partner's suggestion, and what I changed",
+       "Example: Suggestion: my partner said \"what do we need to do\" and the skill did not start. Change: I added \"what we need to do\" to the description, and the tag appeared in the next test.", 3)))
+
+add(step(14, "My Conclusion", "2 min", [
+    "Write three sentences in your own words. Do not copy the agent's words.",
+], box("Step 14: how is a skill different from a saved prompt?",
+       "Example: A saved prompt works only when I remember to paste it, but a skill stays in the workspace and the agent uses it by itself when the description matches.", 3),
+   box("Step 14: which part of SKILL.md mattered most in my tests, and why?",
+       "Example: The description, because my skill did not start until I added the words people really use.", 3),
+   box("Step 14: one job I will turn into a skill next",
+       "Example: Checking my reports against the course report template before I submit them.", 3)))
+
+add(card("Before You Submit", ul([
+    "I finished the practice setup: hello.txt, hello-skill, and the compare check (W1-W3).",
+    "I compared the Before and After replies (Steps 2-3).",
+    "I changed the skill and ran the trigger test (Steps 4-5).",
+    "I checked the expense results before and after the policy change (Steps 6-7).",
+    "I checked both sales briefs against the answer key (Steps 8-9).",
+    "I built my own skill, tested it, and changed it after the skill swap (Steps 11-13).",
+    "I did not put real personal data into the agent.",
+    f"The file name is {FILE_NAME}, and I uploaded it to iLearn by the end of class.",
+], "checklist")))
+
+# Fix numbering: the method box in Step 8 got its number after the table. Renumber all answers in order.
+n = 0
+
+
+def _renum(m):
+    global n
+    n += 1
+    return f'<span class="wnum">{n}</span>'
+
+
+body = "".join(sections)
+body = re.sub(r'<span class="wnum">\d+</span>', _renum, body)
+total_answers = n
+
+how_to = card("How to Use This Worksheet", ul([
+    "Do the steps in order. Each step says what to do, gives a request to copy, and has yellow fields for your answers.",
+    "Tool: the Google Antigravity app (not Antigravity IDE) on your laptop. End every request with \"Answer in English.\" (the gray boxes already have it).",
+    "Gray boxes are requests for the agent or commands for Command Prompt (Mac: Terminal). The label above each box says where to type it. For requests, copy the text and paste it into the Antigravity message box. Type commands one line at a time. Change only the words in [square brackets].",
+    "Blue boxes and blue rows are examples or answer keys. Read them, but do not send them.",
+    f"YOUR ANSWER (yellow label, yellow fields) marks every place you must fill in. There are {total_answers} places. Type your answers in the fields.",
+    "Many steps say \"Start a new conversation\". Do it: an old conversation can hide whether the skill was used.",
+    "Every skill in this lab ends its answer with a tag such as [Skill used: tea-shop-voice]. The tag tells you the skill was used.",
+    "All companies, people, and numbers in the Skills Lab are fictional. Do not type your name, student ID, phone number, or classmates' names into the agent.",
+    f"Submit: use Print / Save as PDF, save the file as {FILE_NAME} (for example, {FILE_EXAMPLE}), and upload it to iLearn by the end of class.",
+]))
+# the "How to use" card has no answers, so inserting it does not change numbering
+first_card_end = body.index("</section>") + len("</section>")
+body = body[:first_card_end] + how_to + body[first_card_end:]
+
+toolbar = (f'<div class="toolbar"><button type="button" onclick="printWorksheet()">Print / Save as PDF</button>'
+           f'<span class="save-hint">Save as <strong>{FILE_NAME}</strong> (example: {FILE_EXAMPLE})</span></div>')
+
+script = """
+function printWorksheet(){ window.print(); }
+(()=>{const key='%s';const fields=[...document.querySelectorAll('textarea, select')];let saved={};
+try{saved=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
+function save(){const data={};for(const el of fields)data[el.name]=el.value;try{localStorage.setItem(key,JSON.stringify(data))}catch(e){}}
+for(const el of fields){el.value=typeof saved[el.name]==='string'?saved[el.name]:'';
+const view=document.createElement('div');view.className='print-value';el.after(view);
+const sync=()=>view.textContent=el.tagName==='SELECT'?(el.selectedIndex>0?el.options[el.selectedIndex].text:''):el.value;
+el.addEventListener('input',sync);el.addEventListener('change',sync);sync();
+if(el.tagName==='TEXTAREA'){for(const ev of ['paste','drop'])el.addEventListener(ev,e=>e.preventDefault());
+el.addEventListener('beforeinput',e=>{if(e.inputType==='insertFromPaste'||e.inputType==='insertFromDrop')e.preventDefault()})}
+el.addEventListener('change',save);el.addEventListener('input',save)}})();
+""" % STORAGE_KEY
+
+page = f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Session 5.2 Worksheet</title>
+<style>{css}</style></head><body><main class="shell"><header><strong>BUSINESS AI TOOLS</strong><h1>Session 5.2 Worksheet</h1><div>Turning Repeated Prompts into Agent Skills</div><p><strong>Purpose:</strong> Install, test, change, and build skills in Google Antigravity, so the agent does a job you repeat in the same way every time.</p></header>{toolbar}<div class="legend" aria-label="Worksheet guide"><span class="legend-instruction">INSTRUCTIONS: Read and follow</span><span class="legend-prompt">REQUEST: Copy and send to the agent</span><span class="legend-example">EXAMPLE / ANSWER KEY: Read only</span><span class="legend-answer">YOUR ANSWER: Type here</span></div><p class="notice">Use a laptop. You need Antigravity and this worksheet open at the same time: put them side by side, or switch windows.
+Complete the yellow fields. Your answers are saved in this browser on your computer, so you can close the page and come back later. Pasting into answer fields is turned off: type your answers in your own words.</p>
+{body}
+{toolbar}</main><script>{script}</script></body></html>
+"""
+
+OUT.write_text(page, encoding="utf-8")
+print(f"Wrote {OUT.relative_to(ROOT)}: {total_answers} answer places, {_field} fields")
