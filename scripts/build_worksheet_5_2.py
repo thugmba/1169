@@ -728,6 +728,11 @@ PROGRESS_CSS = (
     "@keyframes rise{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}"
     "@media print{.badges{break-inside:avoid}.badge:not(.on){opacity:.6}.bnote,.celebrate{display:none!important}}"
     "@media (max-width:700px){.blist{grid-template-columns:1fr}}"
+    "body::before{content:'';position:fixed;left:50%;top:50%;width:min(60vw,520px);height:min(60vw,520px);transform:translate(-50%,-50%);"
+    "background:url(../assets/thu_seal.png) center/contain no-repeat;opacity:.05;pointer-events:none;z-index:7;"
+    "-webkit-print-color-adjust:exact;print-color-adjust:exact}"
+    "@media (min-width:1240px){body::before{left:calc(50% + 130px)}}"
+    "@media print{body::before{left:50%;width:120mm;height:120mm}}"
     "@media print{.sidenav,.topbar,.toast,.confetti{display:none!important}.shell{margin:0 auto!important}}"
 )
 
