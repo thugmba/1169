@@ -1,5 +1,7 @@
 SESSION 5.2 SKILLS LAB - START HERE
 
+Put this folder (Skills_Lab) in your Documents folder.
+
 You need the Google Antigravity app (not Antigravity IDE), your file manager
 (File Explorer on Windows, Finder on Mac), and a text editor (Notepad or TextEdit).
 
