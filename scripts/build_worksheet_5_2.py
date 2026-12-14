@@ -11,6 +11,7 @@ typed answers as plain text.
 """
 
 from __future__ import annotations
+import json
 
 import re
 from html import escape
@@ -635,6 +636,25 @@ body = body[:first_card_end] + how_to + body[first_card_end:]
 toolbar = (f'<div class="toolbar"><button type="button" onclick="printWorksheet()">Print / Save as PDF</button>'
            f'<span class="save-hint">Save as <strong>{FILE_NAME}</strong> (example: {FILE_EXAMPLE})</span></div>')
 
+BADGES = [  # (key, name, how to earn, step section ids)
+    ("cmd", "Command Line Pro", "Finish W1, W2, and W3: every field filled.", ["step-W1", "step-W2", "step-W3"]),
+    ("install", "Skill Installer", "Finish Steps 1-3: install your first skill and see the difference.", ["step-1", "step-2", "step-3"]),
+    ("tester", "Trigger Tester", "Finish Steps 4-5: change the skill and test when it starts.", ["step-4", "step-5"]),
+    ("policy", "Policy Keeper", "Finish Steps 6-7: check expenses with a policy file and change the policy.", ["step-6", "step-7"]),
+    ("template", "Template Pro", "Finish Steps 8-9: make sales briefs with a template and a script.", ["step-8", "step-9"]),
+    ("builder", "Skill Builder", "Finish Steps 10-12: plan, build, and test your own skill.", ["step-10", "step-11", "step-12"]),
+    ("swap", "Skill Swapper", "Finish Steps 13-14: swap skills and write your conclusion.", ["step-13", "step-14"]),
+]
+STAR_AT = {ids[-1]: key for key, _, _, ids in BADGES}
+
+badges_panel = ('<section class="badges"><h3>MY BADGES <span class="bcount">0 / %d</span></h3><div class="blist">' % len(BADGES)
+                + "".join(f'<div class="badge" data-b="{k}"><span class="bico">&#9733;</span><span><b>{escape(n)}</b>'
+                          f'<small>{md(d)}</small></span></div>' for k, n, d, _ in BADGES)
+                + '</div><p class="bnote">Badges are for careful work, not speed. They appear in your PDF.</p></section>')
+how_end = body.index(how_to) + len(how_to)
+body = body[:how_end] + badges_panel + body[how_end:]
+
+
 def nav_html() -> str:
     items = []
     for kind, sid, label in NAV:
@@ -643,7 +663,9 @@ def nav_html() -> str:
         else:
             no, title = label.split("|", 1)
             items.append(f'<li><a href="#{sid}" data-for="{sid}"><span class="dot"></span>'
-                         f'<span class="nl"><b>{escape(no)}</b> {md(title)}</span></a></li>')
+                         f'<span class="nl"><b>{escape(no)}</b> {md(title)}</span>'
+                         + (f'<span class="nb" data-b="{STAR_AT[sid]}" title="Badge">&#9733;</span>' if sid in STAR_AT else "")
+                         + '</a></li>')
     opts = "".join(f'<option value="{sid}">{escape(label.replace("|", ": "))}</option>' for kind, sid, label in NAV if kind == "step")
     return ('<nav class="sidenav" aria-label="Steps and progress"><p class="navh">YOUR PROGRESS</p>'
             '<div class="pbar"><span></span></div><p class="pnum"></p><ol>' + "".join(items) + "</ol>"
@@ -681,11 +703,35 @@ PROGRESS_CSS = (
     ".toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;transition:all .35s;background:#14532d;"
     "color:#fff;padding:10px 20px;border-radius:22px;font-weight:700;z-index:30;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}"
     ".confetti{position:fixed;inset:0;pointer-events:none;z-index:29}"
+    ".nb{color:#cbd5e1;font-size:15px;flex:none}.nb.on{color:#d4a106}"
+    ".badges{border:1.5px solid #c9a227;border-radius:14px;padding:16px 20px;margin:0 0 22px;background:#fffaeb}"
+    ".badges h3{margin:0 0 10px;font-size:.95rem;letter-spacing:.06em;color:#8a6d00}.bcount{float:right}"
+    ".blist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}"
+    ".badge{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:8px;border:1px dashed #cbd5e1;color:#64748b;background:#fafafa}"
+    ".badge b{display:block;font-size:.95rem}.badge small{display:block;font-size:.82rem;line-height:1.4}"
+    ".bico{font-size:22px;line-height:1;color:#cbd5e1}.badge.on{border:1px solid #c9a227;background:#fff6d6;color:#3a3000}.badge.on .bico{color:#d4a106}"
+    ".bnote{margin:10px 0 0;font-size:.8rem;color:#8a6d00}"
+    ".badge.glow,.nb.glow{animation:gglow .9s ease-out 2;border-radius:6px}"
+    "@keyframes gglow{0%{box-shadow:0 0 0 0 rgba(212,161,6,.7)}100%{box-shadow:0 0 0 14px rgba(212,161,6,0)}}"
+    ".celebrate{position:fixed;inset:0;z-index:50;pointer-events:none;display:flex;align-items:center;justify-content:center}"
+    ".celebrate canvas{position:absolute;inset:0;width:100%;height:100%}"
+    ".medal{position:relative;width:240px;text-align:center}.medal svg{width:150px;height:150px;display:block;margin:0 auto}"
+    ".medal .ring{transform-origin:75px 75px;animation:spin 1.6s cubic-bezier(.2,.7,.2,1) both}"
+    ".medal .star{transform-origin:75px 75px;animation:pop .7s cubic-bezier(.3,1.6,.5,1) .15s both}"
+    ".medal .lab{margin-top:10px;background:#3a3000;color:#fff;border-radius:20px;padding:8px 14px;font-weight:700;"
+    "box-shadow:0 6px 18px rgba(0,0,0,.25);animation:rise .5s ease-out .35s both}"
+    ".medal .lab small{display:block;font-weight:400;font-size:12px;color:#f3e3a0;letter-spacing:.06em}"
+    "@keyframes spin{from{transform:rotate(-200deg) scale(.3);opacity:0}60%{opacity:1}to{transform:rotate(0) scale(1)}}"
+    "@keyframes pop{from{transform:scale(0) rotate(-40deg)}to{transform:scale(1) rotate(0)}}"
+    "@keyframes rise{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}"
+    "@media print{.badges{break-inside:avoid}.badge:not(.on){opacity:.6}.bnote,.celebrate{display:none!important}}"
+    "@media (max-width:700px){.blist{grid-template-columns:1fr}}"
     "@media print{.sidenav,.topbar,.toast,.confetti{display:none!important}.shell{margin:0 auto!important}}"
 )
 
 PROGRESS_JS = r"""
-(()=>{const secs=[...document.querySelectorAll('section[data-step]')];
+(()=>{const BADGES=__BADGES__;
+const secs=[...document.querySelectorAll('section[data-step]')];
 const links=new Map([...document.querySelectorAll('.sidenav a[data-for]')].map(a=>[a.dataset.for,a]));
 const bars=[...document.querySelectorAll('.pbar span')],nums=[...document.querySelectorAll('.pnum')];
 const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -704,13 +750,34 @@ function evalAll(){let D=0,N=0,full=0,withF=0;
 for(const sec of secs){const {d,n}=stateOf(sec);D+=d;N+=n;const id=sec.id,a=links.get(id),dot=a&&a.querySelector('.dot');
 const st=n===0?'none':(d===0?'':(d===n?'full':'half'));if(dot)dot.className='dot'+(st?' '+st:'');
 if(n){withF++;if(d===n)full++}
-if(!first&&st==='full'&&prev[id]!=='full'){const label=sec.dataset.step;confetti();
+if(!first&&st==='full'&&prev[id]!=='full'&&!badgeFor(id)){const label=sec.dataset.step;confetti();
 toast(label==='Start'?'Ready! Start the practice setup.':(String(label).startsWith('W')?label:'Step '+label)+' complete!');glow(a);glow(sec.querySelector('.step-no'))}
 prev[id]=st}
 const pct=N?Math.round(D/N*100):0;bars.forEach(b=>b.style.width=pct+'%');
 nums.forEach(x=>x.textContent=full+' / '+withF+' steps done ('+pct+'%)');
 if(!first&&full===withF&&prev.__all!==true){setTimeout(()=>{confetti();toast('All steps done! Save as PDF and upload it.')},900)}
-prev.__all=full===withF;first=false}
+evalBadges();prev.__all=full===withF;first=false}
+function done(id){const s=document.getElementById(id);if(!s)return false;const {d,n}=stateOf(s);return n>0&&d===n}
+function badgeFor(id){return BADGES.some(b=>b.ids.includes(id)&&b.ids.every(done))}
+const earned={},queue=[];let busy=false;
+function evalBadges(){let k=0;for(const b of BADGES){const on=b.ids.every(done);if(on)k++;
+document.querySelectorAll('[data-b="'+b.key+'"]').forEach(e=>e.classList.toggle('on',on));
+if(on&&!earned[b.key]&&!first){queue.push(b);if(!busy)nextMedal()}earned[b.key]=on}
+document.querySelectorAll('.bcount').forEach(e=>e.textContent=k+' / '+BADGES.length)}
+function medalSVG(){let t='';for(let i=0;i<12;i++)t+='<rect x="70" y="4" width="10" height="16" rx="2" fill="#c9a227" transform="rotate('+i*30+' 75 75)"/>';
+return '<svg viewBox="0 0 150 150" aria-hidden="true"><g class="ring">'+t+'<circle cx="75" cy="75" r="58" fill="#f6d55c" stroke="#c9a227" stroke-width="6"/>'
++'<circle cx="75" cy="75" r="46" fill="none" stroke="#fff3c4" stroke-width="3" stroke-dasharray="6 6"/></g><g class="star">'
++'<path d="M75 40 L85 64 L111 66 L91 83 L97 109 L75 95 L53 109 L59 83 L39 66 L65 64 Z" fill="#fff" stroke="#b8860b" stroke-width="3" stroke-linejoin="round"/></g></svg>'}
+function target(key){const nb=document.querySelector('.nb[data-b="'+key+'"]');if(nb&&nb.offsetParent!==null)return nb;
+const bd=document.querySelector('.badge[data-b="'+key+'"]'),r=bd.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight?bd:null}
+function nextMedal(){const b=queue.shift();if(!b){busy=false;return}busy=true;
+if(reduce||!document.body.animate){toast('\u2605 Badge earned: '+b.name);setTimeout(nextMedal,900);return}
+const ov=document.createElement('div');ov.className='celebrate';const m=document.createElement('div');m.className='medal';
+m.innerHTML=medalSVG()+'<div class="lab"><small>BADGE EARNED</small>'+b.name+'</div>';ov.appendChild(m);document.body.appendChild(ov);confetti();
+setTimeout(()=>{const tg=target(b.key);const fin=()=>{ov.remove();document.querySelectorAll('[data-b="'+b.key+'"]').forEach(glow);setTimeout(nextMedal,250)};
+if(!tg){m.animate([{opacity:1},{opacity:0}],{duration:400,fill:'forwards'}).onfinish=fin;return}
+const mr=m.getBoundingClientRect(),tr=tg.getBoundingClientRect(),dx=tr.left+tr.width/2-(mr.left+mr.width/2),dy=tr.top+tr.height/2-(mr.top+mr.height/2);
+m.animate([{transform:'none',opacity:1},{transform:'translate('+dx+'px,'+dy+'px) scale(.12)',opacity:.2}],{duration:650,easing:'cubic-bezier(.5,0,.75,0)',fill:'forwards'}).onfinish=fin},1700)}
 document.addEventListener('input',evalAll);document.addEventListener('change',evalAll);evalAll();
 document.querySelector('.jump').addEventListener('change',function(){const t=document.getElementById(this.value);if(t)t.scrollIntoView({behavior:'smooth'});this.value=''});
 if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting)continue;
@@ -729,7 +796,7 @@ el.addEventListener('input',sync);el.addEventListener('change',sync);sync();
 if(el.tagName==='TEXTAREA'){for(const ev of ['paste','drop'])el.addEventListener(ev,e=>e.preventDefault());
 el.addEventListener('beforeinput',e=>{if(e.inputType==='insertFromPaste'||e.inputType==='insertFromDrop')e.preventDefault()})}
 el.addEventListener('change',save);el.addEventListener('input',save)}})();
-""" % STORAGE_KEY + PROGRESS_JS
+""" % STORAGE_KEY + PROGRESS_JS.replace("__BADGES__", json.dumps([{"key": k, "name": n, "ids": ids} for k, n, _, ids in BADGES]))
 
 page = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Session 5.2 Worksheet</title>
