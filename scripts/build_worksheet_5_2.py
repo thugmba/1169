@@ -88,8 +88,8 @@ SCREEN_CSS = (
     ".win-dialog .btn.primary{background:#005fb8;border-color:#005fb8;color:#fff;box-shadow:0 0 0 2px #fff,0 0 0 4px #1a1a1a}"
 )
 
-WIN_P = "C:\\Users\\James\\Documents\\cmd_practice>"
-MAC_P = "james@MacBook-Air cmd_practice % "
+WIN_P = "C:\\Users\\James\\Documents\\James_S1234567>"
+MAC_P = "james@MacBook-Air James_S1234567 % "
 
 
 def run(prompt_text: str, command: str, output: str = "") -> str:
@@ -184,14 +184,20 @@ def reference(label: str, text: str, mono: bool = False) -> str:
     return f'<p class="box-label">{md(label)}</p><div class="{cls}" aria-label="Example"><p>{body}</p></div>'
 
 
+NAV: list[tuple[str, str, str]] = []  # (kind, id, label) for the progress navigation
+
+
 def step(no: int, title: str, minutes: str, todo: list[str], *body: str) -> str:
     items = "".join(f"<li>{md(t)}</li>" for t in todo)
-    return (f'<section class="card"><h2 class="step step-head"><span class="step-no">{no}</span>'
+    sid = f"step-{no}"
+    NAV.append(("step", sid, f"{'' if str(no).startswith('W') else 'Step '}{no}|{title}"))
+    return (f'<section class="card" id="{sid}" data-step="{no}"><h2 class="step step-head"><span class="step-no">{no}</span>'
             f'<span class="step-title">{md(title)}</span><span class="step-time">{minutes}</span></h2>'
             f'<p class="todo-label">What to do</p><ol class="todo">{items}</ol>' + "".join(body) + "</section>")
 
 
 def part(title: str) -> str:
+    NAV.append(("part", "", re.sub(r"\s*\(.*?\)", "", title)))
     return f'<div class="part"><h2>{md(title)}</h2></div>'
 
 
@@ -209,11 +215,19 @@ def ul(items: list[str], cls: str = "list") -> str:
 
 
 W1_TEXT = "Hello, my name is James.\nToday I am learning agent skills.\nThis file was made with Notepad."
-W1_DIR = (" Volume in drive C has no label.\n Volume Serial Number is 6A2C-1F3B\n\n Directory of C:\\Users\\James\\Documents\\cmd_practice\n\n"
+W1_DIR = (" Volume in drive C has no label.\n Volume Serial Number is 6A2C-1F3B\n\n Directory of C:\\Users\\James\\Documents\\James_S1234567\n\n"
           "12/21/2026  10:15 AM    <DIR>          .\n12/21/2026  10:14 AM    <DIR>          ..\n"
           "12/21/2026  10:15 AM                93 hello.txt\n               1 File(s)             93 bytes")
-HS_WIN = "C:\\Users\\James\\Documents\\cmd_practice\\.agents\\skills\\hello-skill>"
+HS_WIN = "C:\\Users\\James\\Documents\\James_S1234567\\.agents\\skills\\hello-skill>"
 HS_MAC = "james@MacBook-Air hello-skill % "
+_CP = "C:\\Users\\James\\Documents\\James_S1234567"
+W2_DIR = f"{_CP}\\.agents\\skills\n{_CP}\\.agents\\skills\\hello-skill\n{_CP}\\.agents\\skills\\hello-skill\\SKILL.md"
+W2_TEXT = ("---\nname: hello-skill\ndescription: Says hello in a friendly way. Use when the user writes \"hello skill\". Don't use for other requests.\n---\n"
+           "Answer with one sentence: \"Hello from my first skill!\"\nEnd with: [Skill used: hello-skill]")
+W3_LIST_WIN = (f"{_CP}\\.agents\n{_CP}\\hello.txt\n{_CP}\\.agents\\skills\n{_CP}\\.agents\\skills\\hello-skill\n"
+               f"{_CP}\\.agents\\skills\\hello-skill\\SKILL.md\n{_CP}\\.agents\\skills\\hello-skill\\SKILL_backup.txt")
+W3_LIST_MAC = (".\n./hello.txt\n./.agents\n./.agents/skills\n./.agents/skills/hello-skill\n"
+               "./.agents/skills/hello-skill/SKILL.md\n./.agents/skills/hello-skill/SKILL_backup.txt")
 LAB_P = "C:\\Users\\James\\Documents\\Skills_Lab>"
 FC_OUT = ("Comparing files SKILL_backup.txt and SKILL.MD\n***** SKILL_backup.txt\n"
           "Answer with one sentence: \"Hello from my first skill!\"\nEnd with: [Skill used: hello-skill]\n"
@@ -230,7 +244,8 @@ sections: list[str] = []
 add = sections.append
 
 # ---------------- name ----------------
-add('<section class="card">' + table("Your name and student ID", ["First name", "Student ID", "Date (YYYY/MM/DD)"],
+NAV.append(("step", "step-start", "Start|Your name and student ID"))
+add('<section class="card" id="step-start" data-step="Start">' + table("Your name and student ID", ["First name", "Student ID", "Date (YYYY/MM/DD)"],
                                      ["Example: James", "S1234567", "2026/12/21"], [[T, T, T]]) + "</section>")
 
 add(card("Words to know", ul([
@@ -259,62 +274,98 @@ add(card("Two things you will do many times", '<p class="notice">Where is <code>
 # ---------------- Practice setup ----------------
 add(part("Practice Setup (Hour 1): Command Prompt and Notepad"))
 
+add(card("Send your proof to Teams (after W1, W2, and W3)", ol_html([
+    "The last step of each practice clears the window (`cls`, Mac: `clear`) and runs the check commands. Then the window shows only your result.",
+    "Make the window larger, so every line from the first command to the last prompt line is visible. Small text? Press **Ctrl** and **+** (Mac: **Cmd** and **+**).",
+    "Take a picture of the window only. Windows: press **Windows key + Shift + S**, choose **Window mode**, and click the Command Prompt window. Mac: press **Cmd + Ctrl + Shift + 4**, then **Space**, and click the Terminal window.",
+    "In Microsoft Teams, go to the place your teacher gives in class. Type `W1 - [your first name] - [your student ID]` (or W2, W3), press **Ctrl+V** (Mac: **Cmd+V**), and send.",
+]) + '<p class="notice">Your folder name, for example <code>James_S1234567</code>, appears in every prompt line. Your teacher checks that the name and student ID in the picture are yours and match the Teams sender. A picture of another student\'s screen does not count.</p>'))
+
+
+def proof(label: str, items: list[str]) -> str:
+    """What the Teams picture must show, so students check it before they send."""
+    return f'<p class="box-label">{md(label)}</p>' + ul(items)
+
+
 add(step("W1", "Basic: write and save your first text file", "10 min", [
-    "**Windows:** In File Explorer, open `Documents`. Right-click an empty space > **New** > **Folder**, and name it `cmd_practice`. Open the folder, click the address bar at the top, type `cmd`, and press **Enter**. A black Command Prompt window opens. Its prompt line ends with `cmd_practice>`.",
-    "**Mac:** In Finder, open `Documents`, right-click > **New Folder**, and name it `cmd_practice`. Press **Cmd+Space**, type `Terminal`, and press **Return**. Type `cd ` (cd and a space), drag the `cmd_practice` folder into the Terminal window, and press **Return**. Then open TextEdit once and turn off **Edit > Substitutions > Smart Quotes** and **Smart Dashes**.",
-    "Open a new file in the text editor with the command for your computer (below). **Windows:** Notepad shows \"Cannot find the `...\\hello.txt` file. Do you want to create a new file?\" Read the path first. If it ends with `cmd_practice\\hello.txt`, click **Yes**. If not (for example, `C:\\Users\\[your name]\\hello.txt`), click **No**, close Command Prompt, and open it again from the address bar of `cmd_practice`.",
-    "Type the three lines below. Save (**Ctrl+S** or **Cmd+S**) and close the editor.",
-    "Run the check commands. You should see `hello.txt` and your three lines.",
-], prompt("Windows commands (type one line, press Enter, then the next)", "notepad hello.txt\ndir\ntype hello.txt"),
-   prompt("Mac commands (type one line, press Return, then the next)", "touch hello.txt\nopen -e hello.txt\nls\ncat hello.txt"),
-   win_dialog("Windows 11: the Notepad message (step 3). The path ends with `cmd_practice\\hello.txt`, so click Yes", "C:\\Users\\James\\Documents\\cmd_practice\\hello.txt"),
-   reference("Text to type in the file", mono=True, text= "Hello, my name is [your first name].\nToday I am learning agent skills.\nThis file was made with Notepad."),
+    "**Windows:** In File Explorer, open `Documents`. Right-click an empty space > **New** > **Folder**, and name it `FirstName_StudentID`: your first name, an underscore, and your student ID, for example `James_S1234567` (English letters, no spaces). Open the folder, click the address bar at the top, type `cmd`, and press **Enter**. A black Command Prompt window opens. Its prompt line ends with your folder name.",
+    "**Mac:** In Finder, open `Documents`, right-click > **New Folder**, and name it `FirstName_StudentID` (for example `James_S1234567`, no spaces). Press **Cmd+Space**, type `Terminal`, and press **Return**. Type `cd ` (cd and a space), drag your folder into the Terminal window, and press **Return**. Then open TextEdit once and turn off **Edit > Substitutions > Smart Quotes** and **Smart Dashes**.",
+    "Open a new file with the first command (Windows: `notepad hello.txt`, Mac: `touch hello.txt` and `open -e hello.txt`). **Windows:** Notepad shows \"Cannot find the `...\\hello.txt` file. Do you want to create a new file?\" Read the path first. If it ends with `FirstName_StudentID\\hello.txt` (your folder), click **Yes**. If not (for example, `C:\\Users\\[your name]\\hello.txt`), click **No**, close Command Prompt, and open it again from the address bar of your folder.",
+    "Type the three lines below, with your own first name. Save (**Ctrl+S** or **Cmd+S**) and close the editor.",
+    "Run the proof commands: they clear the window and show your file. Take a picture of the window and send it to Teams as **W1**.",
+], prompt("Windows: open the file", "notepad hello.txt"),
+   prompt("Mac: make and open the file", "touch hello.txt\nopen -e hello.txt"),
+   win_dialog("Windows 11: the Notepad message (step 3). The path ends with your folder and `hello.txt`, so click Yes", "C:\\Users\\James\\Documents\\James_S1234567\\hello.txt"),
+   reference("Text to type in the file", mono=True, text="Hello, my name is [your first name].\nToday I am learning agent skills.\nThis file was made with Notepad."),
    win_notepad("Windows: Notepad after step 4", "hello.txt", W1_TEXT, "Ln 3, Col 33    100%    Windows (CRLF)    UTF-8"),
-   win_terminal("Windows: Command Prompt after step 5",
-                run(WIN_P, "notepad hello.txt") + "\n" + run(WIN_P, "dir", W1_DIR) + "\n" + run(WIN_P, "type hello.txt", W1_TEXT) + "\n" + escape(WIN_P)),
-   mac_window("Mac: Terminal after step 5", "cmd_practice — -zsh — 80×24",
-              run(MAC_P, "touch hello.txt") + run(MAC_P, "open -e hello.txt") + run(MAC_P, "ls", "hello.txt") + run(MAC_P, "cat hello.txt", W1_TEXT) + escape(MAC_P)),
-   box("W1: the prompt line in your Command Prompt or Terminal window", "Example (Windows): `C:\\Users\\James\\Documents\\cmd_practice>`", 2),
+   prompt("Windows proof commands (type one line, press Enter, then the next)", "cls\ndir\ntype hello.txt"),
+   prompt("Mac proof commands (type one line, press Return, then the next)", "clear\npwd\nls\ncat hello.txt"),
+   win_terminal("Windows: send this window to Teams as W1",
+                run(WIN_P, "dir", W1_DIR) + "\n" + run(WIN_P, "type hello.txt", W1_TEXT) + "\n" + escape(WIN_P)),
+   mac_window("Mac: send this window to Teams as W1", "James_S1234567 — -zsh — 80×24",
+              run(MAC_P, "pwd", "/Users/james/Documents/James_S1234567") + run(MAC_P, "ls", "hello.txt") + run(MAC_P, "cat hello.txt", W1_TEXT) + escape(MAC_P)),
+   proof("Your W1 picture must show", [
+       "Your folder name (`FirstName_StudentID`) in every prompt line.",
+       "`hello.txt` in the file list.",
+       "The three lines of the file, with your own first name.",
+   ]),
    table("W1: my check", ["Check", "Yes / No"], None, [
        ["`dir` (Mac: `ls`) shows `hello.txt`.", YN],
-       ["`type hello.txt` (Mac: `cat hello.txt`) shows my three lines.", YN],
-       ["I can also see `hello.txt` in File Explorer or Finder.", YN],
+       ["`type hello.txt` (Mac: `cat hello.txt`) shows my three lines, with my first name.", YN],
+       ["I sent the W1 picture to Teams, and every line is readable.", YN],
    ])))
 
 add(step("W2", "Medium: build a skill folder with commands", "10 min", [
-    "Stay in `cmd_practice`. Make the folders with one command, then make and open `SKILL.md` (commands below).",
+    "Stay in your `FirstName_StudentID` folder. Make the folders with one command, then make and open `SKILL.md` (commands below).",
     "Type the `SKILL.md` text below exactly. Save and close.",
-    "Run the check commands. The last line of the list must end with `hello-skill\\SKILL.md` (Mac: `hello-skill/SKILL.md`), and the first and fourth lines of the file must be exactly `---`.",
+    "Run the proof commands. The last line of the list must end with `hello-skill\\SKILL.md` (Mac: `hello-skill/SKILL.md`), and the first and fourth lines of the file must be exactly `---`.",
+    "Take a picture of the window and send it to Teams as **W2**.",
     "Why commands? Notepad's **Save As** can add `.txt` and make `SKILL.md.txt`. The agent does not read that file.",
-], prompt("Windows commands", "mkdir .agents\\skills\\hello-skill\nnotepad .agents\\skills\\hello-skill\\SKILL.md\ndir /s /b .agents\ntype .agents\\skills\\hello-skill\\SKILL.md"),
-   prompt("Mac commands", "mkdir -p .agents/skills/hello-skill\ntouch .agents/skills/hello-skill/SKILL.md\nopen -e .agents/skills/hello-skill/SKILL.md\nfind .agents\ncat .agents/skills/hello-skill/SKILL.md"),
-   reference("Text to type in `SKILL.md`", mono=True, text= "---\nname: hello-skill\ndescription: Says hello in a friendly way. Use when the user writes \"hello skill\". Don't use for other requests.\n---\nAnswer with one sentence: \"Hello from my first skill!\"\nEnd with: [Skill used: hello-skill]"),
-   win_terminal("Windows: the check in Command Prompt",
-                run(WIN_P, "dir /s /b .agents", "C:\\Users\\James\\Documents\\cmd_practice\\.agents\\skills\nC:\\Users\\James\\Documents\\cmd_practice\\.agents\\skills\\hello-skill\nC:\\Users\\James\\Documents\\cmd_practice\\.agents\\skills\\hello-skill\\SKILL.md") + "\n" + escape(WIN_P)),
-   mac_window("Mac: the check in Terminal", "cmd_practice — -zsh — 80×24",
-              run(MAC_P, "find .agents", ".agents\n.agents/skills\n.agents/skills/hello-skill\n.agents/skills/hello-skill/SKILL.md") + escape(MAC_P)),
-   box("W2: the last line of `dir /s /b .agents` (Mac: `find .agents`)", "Example: `C:\\Users\\James\\Documents\\cmd_practice\\.agents\\skills\\hello-skill\\SKILL.md`", 2),
+], prompt("Windows: make the folders and the file", "mkdir .agents\\skills\\hello-skill\nnotepad .agents\\skills\\hello-skill\\SKILL.md"),
+   prompt("Mac: make the folders and the file", "mkdir -p .agents/skills/hello-skill\ntouch .agents/skills/hello-skill/SKILL.md\nopen -e .agents/skills/hello-skill/SKILL.md"),
+   reference("Text to type in `SKILL.md`", mono=True, text="---\nname: hello-skill\ndescription: Says hello in a friendly way. Use when the user writes \"hello skill\". Don't use for other requests.\n---\nAnswer with one sentence: \"Hello from my first skill!\"\nEnd with: [Skill used: hello-skill]"),
+   prompt("Windows proof commands", "cls\ndir /s /b .agents\ntype .agents\\skills\\hello-skill\\SKILL.md"),
+   prompt("Mac proof commands", "clear\nfind .agents\ncat .agents/skills/hello-skill/SKILL.md"),
+   win_terminal("Windows: send this window to Teams as W2",
+                run(WIN_P, "dir /s /b .agents", W2_DIR) + "\n" + run(WIN_P, "type .agents\\skills\\hello-skill\\SKILL.md", W2_TEXT) + "\n" + escape(WIN_P)),
+   mac_window("Mac: send this window to Teams as W2", "James_S1234567 — -zsh — 80×24",
+              run(MAC_P, "find .agents", ".agents\n.agents/skills\n.agents/skills/hello-skill\n.agents/skills/hello-skill/SKILL.md")
+              + run(MAC_P, "cat .agents/skills/hello-skill/SKILL.md", W2_TEXT) + escape(MAC_P)),
+   proof("Your W2 picture must show", [
+       "Your folder name (`FirstName_StudentID`) in the prompt lines and the paths.",
+       "A last path that ends with `hello-skill\\SKILL.md` (Mac: `hello-skill/SKILL.md`), not `SKILL.md.txt`.",
+       "The six lines of the file, with `---` as the first and fourth lines.",
+   ]),
    table("W2: my check", ["Check", "Yes / No"], None, [
        ["The file name is `SKILL.md`, not `SKILL.md.txt`.", YN],
        ["The first and fourth lines are exactly `---` (three short dashes, not a long dash).", YN],
+       ["I sent the W2 picture to Teams, and every line is readable.", YN],
    ])))
 
 add(step("W3", "Advanced: back up, change, and compare a skill", "10 min", [
     "Go into the skill folder and make a backup copy (commands below).",
     "Open `SKILL.md`. Change `Hello from my first skill!` to `Hello from [your first name]'s skill!`. Put the cursor at the end of the last line and press **Enter** once. Save and close.",
     "Add one rule with the `echo` command. `>>` adds text at the end of the file.",
-    "Compare the backup with the new file. Only your two changes should appear.",
-    "Go back up three folders and list every file you made today.",
-], prompt("Windows commands", "cd .agents\\skills\\hello-skill\ncopy SKILL.md SKILL_backup.txt\nnotepad SKILL.md\necho Answer in English.>> SKILL.md\nfc SKILL_backup.txt SKILL.md\ncd ..\\..\\..\ndir /s /b"),
-   prompt("Mac commands", "cd .agents/skills/hello-skill\ncp SKILL.md SKILL_backup.txt\nopen -e SKILL.md\necho \"Answer in English.\" >> SKILL.md\ndiff SKILL_backup.txt SKILL.md\ncd ../../..\nfind ."),
-   win_terminal("Windows: the `fc` result", run(HS_WIN, "fc SKILL_backup.txt SKILL.md", FC_OUT) + "\n" + escape(HS_WIN)),
-   mac_window("Mac: the `diff` result", "hello-skill — -zsh — 80×24", run(HS_MAC, "diff SKILL_backup.txt SKILL.md", DIFF_OUT) + escape(HS_MAC)),
-   reference("How to read the result", "Windows (fc): old lines are under the line that ends with `SKILL_backup.txt`, and new lines are under the line that ends with `SKILL.MD`.\nMac (diff): old lines start with `<`, and new lines start with `>`. The line `\\ No newline at end of file` only means the old file did not end with Enter: ignore it.\nIf `Answer in English.` is joined to the line above it, you did not press Enter at the end of the file: open it, put the rule on its own line, and save."),
+    "Run the proof commands: they clear the window, compare the backup with the new file, go back to your folder, and list every file you made today. Only your two changes should appear.",
+    "Take a picture of the window and send it to Teams as **W3**.",
+], prompt("Windows commands", "cd .agents\\skills\\hello-skill\ncopy SKILL.md SKILL_backup.txt\nnotepad SKILL.md\necho Answer in English.>> SKILL.md"),
+   prompt("Mac commands", "cd .agents/skills/hello-skill\ncp SKILL.md SKILL_backup.txt\nopen -e SKILL.md\necho \"Answer in English.\" >> SKILL.md"),
+   prompt("Windows proof commands", "cls\nfc SKILL_backup.txt SKILL.md\ncd ..\\..\\..\ndir /s /b"),
+   prompt("Mac proof commands", "clear\ndiff SKILL_backup.txt SKILL.md\ncd ../../..\nfind . -not -name .DS_Store"),
+   win_terminal("Windows: send this window to Teams as W3",
+                run(HS_WIN, "fc SKILL_backup.txt SKILL.md", FC_OUT) + "\n" + run(HS_WIN, "cd ..\\..\\..") + "\n" + run(WIN_P, "dir /s /b", W3_LIST_WIN) + "\n" + escape(WIN_P)),
+   mac_window("Mac: send this window to Teams as W3", "James_S1234567 — -zsh — 80×24",
+              run(HS_MAC, "diff SKILL_backup.txt SKILL.md", DIFF_OUT) + run(HS_MAC, "cd ../../..") + run(MAC_P, "find . -not -name .DS_Store", W3_LIST_MAC) + escape(MAC_P)),
+   reference("How to read the result", "Windows (fc): old lines are under the line that ends with `SKILL_backup.txt`, and new lines are under the line that ends with `SKILL.MD`.\nMac (diff): old lines start with `<`, and new lines start with `>`. The line `\\ No newline at end of file` only means the old file did not end with Enter: ignore it.\nIf `Answer in English.` is joined to the line above it, you did not press Enter at the end of the file: open it, put the rule on its own line, save, and run the proof commands again from inside `hello-skill`."),
+   proof("Your W3 picture must show", [
+       "The compare result with only two new lines: `Hello from [your first name]'s skill!` and `Answer in English.`",
+       "The file list with `SKILL_backup.txt` and `SKILL.md` in `hello-skill`, and your folder name in the paths.",
+   ]),
    box("W3: the new lines that fc or diff showed", "Example: `Answer with one sentence: \"Hello from James's skill!\"` / `Answer in English.`", 2),
    table("W3: my check", ["Check", "Yes / No"], None, [
-       ["The compare result shows my new hello sentence.", YN],
-       ["\"Answer in English.\" is on its own line.", YN],
-       ["Nothing else changed.", YN],
+       ["The compare result shows my new hello sentence, with my first name.", YN],
+       ["`Answer in English.` is on its own line.", YN],
+       ["I sent the W3 picture to Teams, and every line is readable.", YN],
    ])))
 
 # ---------------- Hour 2 ----------------
@@ -354,7 +405,7 @@ add(step(2, "Before: a reply without a skill", "5 min", [
 add(step(3, "Install the skill, find where it is saved, and try again", "7 min", [
     "Install `tea-shop-voice`: copy it from `skill_library` and paste it into `.agents/skills` (see \"Two things you will do many times\").",
     "Check where the skill is saved with Command Prompt. In File Explorer, open `Documents` > `Skills_Lab`, click the address bar at the top, type `cmd`, and press **Enter**. A Command Prompt window opens in this folder. Type Command 1 and press **Enter**. **Mac:** open **Terminal**, type `cd ` (with a space), drag the `Skills_Lab` folder into the window, press **Return**, and use the Mac commands.",
-    "Type the last line of the result into the first yellow field. Then type Command 2 to check for global skills (skills saved in your user folder, which work in every project).",
+    "Check that the last line ends with `tea-shop-voice\\SKILL.md`. Then type Command 2 to check for global skills (skills saved in your user folder, which work in every project).",
     "Open `SKILL.md` in Notepad or TextEdit and read it: the description at the top, then the shop facts and the voice rules. Close it without changes.",
     NEW + " Send the request below.",
     "Answer the same five checks. Then compare the Before and After answers.",
@@ -365,7 +416,6 @@ add(step(3, "Install the skill, find where it is saved, and try again", "7 min",
                 + "\n" + run(LAB_P, "dir \"%USERPROFILE%\\.gemini\\config\\skills\"", " Volume in drive C has no label.\n Volume Serial Number is 6A2C-1F3B\n\n Directory of C:\\Users\\James\\.gemini\\config\n\nFile Not Found") + "\n" + escape(LAB_P)),
    reference("How to read the result", "If Command 1 shows `File Not Found` or no `SKILL.md`, the skill is not in the right place. Check the copy and paste again.\nIf Command 2 shows `File Not Found` (or `The system cannot find the file specified`), you have no global skills. That is normal."),
    prompt("Mac (Terminal): Command 1, then Command 2", "find .agents/skills\nls ~/.gemini/config/skills"),
-   box("Step 3: the last line of the Command 1 result", "Example: `C:\\Users\\James\\Documents\\Skills_Lab\\.agents\\skills\\tea-shop-voice\\SKILL.md`", 2),
    table("Step 3: where skills are saved", ["Check", "Yes / No"], None, [
        ["The last line ends with `.agents\\skills\\tea-shop-voice\\SKILL.md` (Mac: `.agents/skills/tea-shop-voice/SKILL.md`).", YN],
        ["Command 2 said the folder cannot be found (no global skills).", YN],
@@ -585,6 +635,88 @@ body = body[:first_card_end] + how_to + body[first_card_end:]
 toolbar = (f'<div class="toolbar"><button type="button" onclick="printWorksheet()">Print / Save as PDF</button>'
            f'<span class="save-hint">Save as <strong>{FILE_NAME}</strong> (example: {FILE_EXAMPLE})</span></div>')
 
+def nav_html() -> str:
+    items = []
+    for kind, sid, label in NAV:
+        if kind == "part":
+            items.append(f'<li class="nav-part">{escape(label)}</li>')
+        else:
+            no, title = label.split("|", 1)
+            items.append(f'<li><a href="#{sid}" data-for="{sid}"><span class="dot"></span>'
+                         f'<span class="nl"><b>{escape(no)}</b> {md(title)}</span></a></li>')
+    opts = "".join(f'<option value="{sid}">{escape(label.replace("|", ": "))}</option>' for kind, sid, label in NAV if kind == "step")
+    return ('<nav class="sidenav" aria-label="Steps and progress"><p class="navh">YOUR PROGRESS</p>'
+            '<div class="pbar"><span></span></div><p class="pnum"></p><ol>' + "".join(items) + "</ol>"
+            '<p class="navk"><span class="dot"></span> not started <span class="dot half"></span> started '
+            '<span class="dot full"></span> done</p></nav>'
+            '<div class="topbar"><div class="pbar"><span></span></div><span class="pnum"></span>'
+            f'<select class="jump" aria-label="Go to step"><option value="">Go to step ...</option>{opts}</select></div>')
+
+
+PROGRESS_CSS = (
+    ".sidenav,.topbar{font-family:inherit}.sidenav{display:none}"
+    ".topbar{position:sticky;top:0;z-index:8;display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.96);"
+    "border-bottom:1px solid #e2e8f0;padding:8px 20px;box-shadow:0 2px 8px rgba(15,23,42,.06)}"
+    ".topbar .pbar{flex:1}.topbar .pnum{font-size:.85rem;font-weight:700;color:#334155;white-space:nowrap}"
+    ".jump{font:inherit;font-size:.85rem;padding:5px 8px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;max-width:220px}"
+    ".pbar{height:10px;border-radius:6px;background:#e2e8f0;overflow:hidden}.pbar span{display:block;height:100%;width:0;"
+    "background:linear-gradient(90deg,#16a34a,#22c55e);transition:width .4s}"
+    "section.card[data-step]{scroll-margin-top:70px}"
+    "@media (min-width:1240px){.sidenav{display:block;position:fixed;left:0;top:0;bottom:0;width:260px;overflow-y:auto;"
+    "padding:18px 12px 24px 16px;border-right:1px solid #e2e8f0;background:rgba(255,255,255,.95);z-index:6}"
+    ".topbar{display:none}.shell{margin-left:max(280px,calc((100vw - 920px)/2))}}"
+    ".navh{margin:0 0 8px;font-size:.72rem;letter-spacing:.08em;color:#64748b;font-weight:800}"
+    ".sidenav .pnum{margin:6px 0 10px;font-size:.8rem;font-weight:700;color:#334155}"
+    ".sidenav ol{list-style:none;margin:0;padding:0}"
+    ".nav-part{margin:12px 0 4px;font-size:.7rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#0f766e}"
+    ".sidenav a{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:6px;color:#0f172a;text-decoration:none;font-size:.82rem;line-height:1.3}"
+    ".sidenav a:hover{background:#eef3fb}.sidenav a.active{background:#dfe6f2}.sidenav a.active b{color:#1d4ed8}"
+    ".sidenav a code{font-size:.78rem;padding:0 .15em}.nl{flex:1}"
+    ".dot{display:inline-block;width:11px;height:11px;border-radius:50%;border:2px solid #b5b5b5;flex:none}"
+    ".dot.half{border-color:#16a34a;background:linear-gradient(90deg,#16a34a 50%,transparent 50%)}"
+    ".dot.full{border-color:#16a34a;background:#16a34a}.dot.none{visibility:hidden}"
+    ".navk{margin:14px 0 0;font-size:.72rem;color:#64748b;line-height:1.9}"
+    ".glow{animation:glow .9s ease-out 2;border-radius:8px}"
+    "@keyframes glow{0%{box-shadow:0 0 0 0 rgba(22,163,74,.6)}100%{box-shadow:0 0 0 14px rgba(22,163,74,0)}}"
+    ".toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;transition:all .35s;background:#14532d;"
+    "color:#fff;padding:10px 20px;border-radius:22px;font-weight:700;z-index:30;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}"
+    ".confetti{position:fixed;inset:0;pointer-events:none;z-index:29}"
+    "@media print{.sidenav,.topbar,.toast,.confetti{display:none!important}.shell{margin:0 auto!important}}"
+)
+
+PROGRESS_JS = r"""
+(()=>{const secs=[...document.querySelectorAll('section[data-step]')];
+const links=new Map([...document.querySelectorAll('.sidenav a[data-for]')].map(a=>[a.dataset.for,a]));
+const bars=[...document.querySelectorAll('.pbar span')],nums=[...document.querySelectorAll('.pnum')];
+const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const prev={};let first=true;
+function stateOf(sec){const f=[...sec.querySelectorAll('textarea,select')];const d=f.filter(e=>(e.value||'').trim()).length;return{d,n:f.length}}
+function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);
+requestAnimationFrame(()=>t.classList.add('show'));setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.remove(),400)},2200)}
+function confetti(){if(reduce)return;const cv=document.createElement('canvas');cv.className='confetti';document.body.appendChild(cv);
+const c=cv.getContext('2d'),W=cv.width=innerWidth,H=cv.height=innerHeight,cols=['#16a34a','#22c55e','#1d4ed8','#f59e0b','#db2777','#7c3aed'],ps=[];
+for(let i=0;i<120;i++){const a=Math.random()*Math.PI*2,s=4+Math.random()*8;ps.push({x:W/2,y:H/2,vx:Math.cos(a)*s,vy:Math.sin(a)*s-4,r:3+Math.random()*4,c:cols[i%6],rot:Math.random()*6,vr:(Math.random()-.5)*.4})}
+const t0=performance.now();(function fr(t){const k=(t-t0)/1500;c.clearRect(0,0,W,H);for(const p of ps){p.vy+=.25;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;
+c.save();c.globalAlpha=Math.max(0,1-k);c.translate(p.x,p.y);c.rotate(p.rot);c.fillStyle=p.c;c.fillRect(-p.r,-p.r/2,p.r*2,p.r);c.restore()}
+if(k<1)requestAnimationFrame(fr);else cv.remove()})(t0)}
+function glow(el){if(!el)return;el.classList.remove('glow');void el.offsetWidth;el.classList.add('glow')}
+function evalAll(){let D=0,N=0,full=0,withF=0;
+for(const sec of secs){const {d,n}=stateOf(sec);D+=d;N+=n;const id=sec.id,a=links.get(id),dot=a&&a.querySelector('.dot');
+const st=n===0?'none':(d===0?'':(d===n?'full':'half'));if(dot)dot.className='dot'+(st?' '+st:'');
+if(n){withF++;if(d===n)full++}
+if(!first&&st==='full'&&prev[id]!=='full'){const label=sec.dataset.step;confetti();
+toast(label==='Start'?'Ready! Start the practice setup.':(String(label).startsWith('W')?label:'Step '+label)+' complete!');glow(a);glow(sec.querySelector('.step-no'))}
+prev[id]=st}
+const pct=N?Math.round(D/N*100):0;bars.forEach(b=>b.style.width=pct+'%');
+nums.forEach(x=>x.textContent=full+' / '+withF+' steps done ('+pct+'%)');
+if(!first&&full===withF&&prev.__all!==true){setTimeout(()=>{confetti();toast('All steps done! Save as PDF and upload it.')},900)}
+prev.__all=full===withF;first=false}
+document.addEventListener('input',evalAll);document.addEventListener('change',evalAll);evalAll();
+document.querySelector('.jump').addEventListener('change',function(){const t=document.getElementById(this.value);if(t)t.scrollIntoView({behavior:'smooth'});this.value=''});
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting)continue;
+links.forEach((a,id)=>a.classList.toggle('active',id===e.target.id))}},{rootMargin:'-80px 0px -60% 0px'});secs.forEach(s=>io.observe(s))}})();
+"""
+
 script = """
 function printWorksheet(){ window.print(); }
 (()=>{const key='%s';const fields=[...document.querySelectorAll('textarea, select')];let saved={};
@@ -597,11 +729,11 @@ el.addEventListener('input',sync);el.addEventListener('change',sync);sync();
 if(el.tagName==='TEXTAREA'){for(const ev of ['paste','drop'])el.addEventListener(ev,e=>e.preventDefault());
 el.addEventListener('beforeinput',e=>{if(e.inputType==='insertFromPaste'||e.inputType==='insertFromDrop')e.preventDefault()})}
 el.addEventListener('change',save);el.addEventListener('input',save)}})();
-""" % STORAGE_KEY
+""" % STORAGE_KEY + PROGRESS_JS
 
 page = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Session 5.2 Worksheet</title>
-<style>{css}{EXTRA_CSS}{SCREEN_CSS}</style></head><body><main class="shell"><header><strong>BUSINESS AI TOOLS</strong><h1>Session 5.2 Worksheet</h1><div>Turning Repeated Prompts into Agent Skills</div><p><strong>Purpose:</strong> Install, test, change, and build skills in Google Antigravity, so the agent does a job you repeat in the same way every time.</p></header>{toolbar}<div class="legend" aria-label="Worksheet guide"><span class="legend-instruction">INSTRUCTIONS: Read and follow</span><span class="legend-prompt">REQUEST: Copy and send to the agent</span><span class="legend-example">EXAMPLE / ANSWER KEY: Read only</span><span class="legend-answer">YOUR ANSWER: Type here</span></div><p class="notice">Use a laptop. You need Antigravity and this worksheet open at the same time: put them side by side, or switch windows.
+<style>{css}{EXTRA_CSS}{SCREEN_CSS}{PROGRESS_CSS}</style></head><body>{nav_html()}<main class="shell"><header><strong>BUSINESS AI TOOLS</strong><h1>Session 5.2 Worksheet</h1><div>Turning Repeated Prompts into Agent Skills</div><p><strong>Purpose:</strong> Install, test, change, and build skills in Google Antigravity, so the agent does a job you repeat in the same way every time.</p></header>{toolbar}<div class="legend" aria-label="Worksheet guide"><span class="legend-instruction">INSTRUCTIONS: Read and follow</span><span class="legend-prompt">REQUEST: Copy and send to the agent</span><span class="legend-example">EXAMPLE / ANSWER KEY: Read only</span><span class="legend-answer">YOUR ANSWER: Type here</span></div><p class="notice">Use a laptop. You need Antigravity and this worksheet open at the same time: put them side by side, or switch windows.
 Complete the yellow fields. Your answers are saved in this browser on your computer, so you can close the page and come back later. Pasting into answer fields is turned off: type your answers in your own words.</p>
 {body}
 {toolbar}</main><script>{script}</script></body></html>

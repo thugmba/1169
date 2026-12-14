@@ -141,24 +141,25 @@ OS_CSS = r'''
 .win-dialog .foot { background: #f3f3f3; border-top: 1px solid #e5e5e5; padding: 18px 28px; display: flex; gap: 10px; }
 .win-dialog .btn { display: block; flex: 1; text-align: center; font-size: 22px; padding: 10px 0; border-radius: 4px; border: 1px solid #d0d0d0; background: #fff; color: #1a1a1a; }
 .win-dialog .btn.primary { background: #005fb8; border-color: #005fb8; color: #fff; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #1a1a1a; }
+.win-term pre.sm, .mac-win pre.sm { font-size: 14px; line-height: 1.25; }
 .os-cap { font: bold 16px Arial, sans-serif; color: #475569; letter-spacing: .06em; text-transform: uppercase; margin: 0 0 6px; }
 '''
 
 
-def win_terminal(body_html: str, caption: str = "") -> str:
+def win_terminal(body_html: str, caption: str = "", small: bool = False) -> str:
     """Windows 11 Windows Terminal window with a Command Prompt tab (dark theme)."""
     cap = f'<div class="os-cap">{d.esc(caption)}</div>' if caption else ""
     return (cap + '<div class="win-term"><div class="tabs"><div class="tab"><span class="ico">C:\\</span>Command Prompt'
             '<span class="x">✕</span></div><span class="plus">+&nbsp;&nbsp;⌄</span>'
             '<div class="ctrl"><span>─</span><span>☐</span><span>✕</span></div></div>'
-            f"<pre>{body_html}</pre></div>")
+            f"<pre{' class=sm' if small else ''}>{body_html}</pre></div>")
 
 
-def mac_window(title: str, body_html: str, caption: str = "") -> str:
+def mac_window(title: str, body_html: str, caption: str = "", small: bool = False) -> str:
     """macOS window (Terminal or TextEdit, light theme)."""
     cap = f'<div class="os-cap">{d.esc(caption)}</div>' if caption else ""
     return (cap + '<div class="mac-win"><div class="bar"><div class="lights"><span class="l1"></span><span class="l2"></span>'
-            f'<span class="l3"></span></div>{d.esc(title)}</div><pre>{body_html}</pre></div>')
+            f'<span class="l3"></span></div>{d.esc(title)}</div><pre{" class=sm" if small else ""}>{body_html}</pre></div>')
 
 
 def win_notepad(file_name: str, text: str, status: str, caption: str = "") -> str:
@@ -178,8 +179,8 @@ def win_dialog(path: str) -> str:
             '<div class="foot"><span class="btn primary">Yes</span><span class="btn">No</span></div></div>')
 
 
-WIN_P = "C:\\Users\\James\\Documents\\cmd_practice&gt;"
-MAC_P = "james@MacBook-Air cmd_practice % "
+WIN_P = "C:\\Users\\James\\Documents\\James_S1234567&gt;"
+MAC_P = "james@MacBook-Air James_S1234567 % "
 
 
 def build() -> str:
@@ -203,9 +204,18 @@ def build() -> str:
         '<div class="foot">Tool: Google Antigravity | Practice files: Skills Lab starter folder (ZIP) | Web worksheet</div></section>')
 
     # 2. Problem
-    problem = bl["Problem"].strip()
-    add("Problem first", "What problem are we solving?", "Kevin, shift manager at Pearl Lane Tea (fictional)",
-        '<div class="grid one">' + card("The situation", "Three jobs, again and again", f"<p>{md_inline(problem)}</p>", "alert") + "</div>")
+    add("Problem first", "What problem are we solving?", "Kevin, shift manager at Pearl Lane Tea, a small bubble tea shop (fictional)",
+        '<div class="grid two">'
+        + card("The situation", "Three jobs, again and again", ul([
+            "**Every day:** reply to customer messages.",
+            "**Every month:** check staff expense claims.",
+            "**Every month:** write a sales brief for the owner.",
+            "**His method:** keep a long prompt in his notes app and paste it into an AI chat."]))
+        + card("What went wrong", "Last month", ul([
+            "He forgot to paste the expense policy. The AI used a \"NT$500 meal limit\" that it invented.",
+            "A new part-time worker used her own prompt. Her reply said \"We apologize for any inconvenience\" and offered a refund that only the manager may give.",
+            "The October and November briefs had different layouts. The owner could not compare them."]), "alert")
+        + '</div><p class="big-note">Root problem: the AI cannot find Kevin\'s know-how in his notes app.<br>Every person and every chat starts from zero.</p>')
 
     # 3. Why the prompts failed (Lecture Part 1 table)
     lecture = bl["Lecture Content (Hour 1 - 20 Minutes)"] if "Lecture Content (Hour 1 - 20 Minutes)" in bl else next(
@@ -227,7 +237,17 @@ def build() -> str:
 
     # 5. Tool rule
     add("Rule for this session", "Which AI to use and how", "Follow this rule for every request today.",
-        '<div class="grid one">' + card("Rule", "AI tool rule", f"<p>{md_inline(bl['AI tool rule'].strip())}</p>", "alert") + "</div>")
+        '<div class="grid two">'
+        + card("Tools", "What you use", ul([
+            "**AI:** the **Google Antigravity** app, version 2.40 or later. Not Antigravity IDE.",
+            "**Where:** your own laptop, signed in with your own Google account.",
+            "**\"The agent\":** the AI you talk to in an Antigravity conversation.",
+            "**Install and change skills:** File Explorer (Windows) or Finder (Mac), and Notepad (Windows) or TextEdit (Mac)."]))
+        + card("Rules", "Rules for today", ul([
+            "End **every** request with `Answer in English.`",
+            "All companies, people, and numbers in the practice files are fictional.",
+            "Do not put real personal data into the agent."]), "alert")
+        + "</div>")
 
     # 6-7. Words (Lecture Part 2)
     part2 = re.search(r"\*\*Part 2:.*?\*\*(.*?)- \*\*Part 3", lecture, re.S).group(1)
@@ -301,7 +321,7 @@ def build() -> str:
     def os_steps(chunk: str, os_name: str) -> tuple[list[str], list[str]]:
         part_md = chunk.split(f"*{os_name}*")[1]
         other = "*Mac*" if os_name == "Windows" else "*Windows*"
-        part_md = part_md.split(other)[0].split("Check the answer:")[0]
+        part_md = part_md.split(other)[0].split("Check the answer")[0]
         els = elements(part_md)
         return [v for k, v in els if k == "number"], [v for k, v in els if k == "fence"]
 
@@ -311,7 +331,7 @@ def build() -> str:
         return wtext[start:min(nxt) if nxt else len(wtext)]
 
     def check_of(chunk: str) -> str:
-        m = re.search(r"Check the answer:\s*(.+)", chunk)
+        m = re.search(r"Check the answer[^:]*:\s*(.+)", chunk)
         t = m.group(1).strip() if m else ""
         return t[:1].upper() + t[1:]
 
@@ -324,21 +344,37 @@ def build() -> str:
 
     add("Hour 1 | Practice setup", "Practice setup: Command Prompt and Notepad", "30 minutes. You will use these two tools in every exercise today.",
         table_html(["Level", "Time", "What you make", "What you learn"], [
-            ["**W1 Basic**", "10 min", "`hello.txt` in a `cmd_practice` folder", "Open Command Prompt in a folder, open Notepad from it, save, and check the file"],
+            ["**W1 Basic**", "10 min", "`hello.txt` in a `FirstName_StudentID` folder", "Open Command Prompt in a folder, open Notepad from it, save, and check the file"],
             ["**W2 Medium**", "10 min", "`hello-skill/SKILL.md` in `.agents/skills`", "Make folders and a `SKILL.md` with commands, and check the path"],
             ["**W3 Advanced**", "10 min", "A backup and a compared change", "Back up a skill, change it, add a line by command, and compare the two files"],
         ]) + '<p class="big-note">Windows: Command Prompt + Notepad. Mac: Terminal + TextEdit.</p>')
     add("Hour 1 | Practice setup", "Words for this practice", "Learn these words first.", table_html(*w_tables[0]))
     add("Hour 1 | Practice setup", "Commands you use today", "Type one command, then press Enter (Mac: Return).", table_html(*w_tables[1]))
+    add("Hour 1 | Practice setup", "Send your proof to Teams after W1, W2, and W3",
+        "The last step of each practice clears the window and runs the check. Then you send a picture of that window.",
+        '<div class="grid two">'
+        + card("How", "Screenshot, paste, send", numbered([
+            "**Make the window larger** so every line of the result is visible. Small text? **Ctrl +** (Mac: **Cmd +**).",
+            "Windows: press **Windows key + Shift + S**, choose **Window mode**, and click the Command Prompt window.",
+            "Mac: press **Cmd + Ctrl + Shift + 4**, then **Space**, and click the Terminal window.",
+            "**Teams:** go to the place your teacher gives in class. Type `W1 - [first name] - [student ID]`, press **Ctrl+V** (Mac: **Cmd+V**), and send."], 1))
+        + card("Check before you send", "Your teacher checks the picture", ul([
+            "It shows the **whole window**, from the first command to the last prompt line.",
+            "Every line is **easy to read**.",
+            "It shows **only today's result**: you typed `cls` (Mac: `clear`) first.",
+            "Your **folder name** (first name + student ID) is visible in the prompt lines.",
+            "The message says **which practice** (W1, W2, or W3), your first name, and your student ID.",
+            "A picture of another student's screen does **not** count.",
+            "Something wrong? Fix it, run the check again, and send a new picture."]), "alert")
+        + "</div>")
 
     basic = level("Basic")
     win, win_f = os_steps(basic, "Windows")
     mac, mac_f = os_steps(basic, "Mac")
     w1_text = "Hello, my name is James.\nToday I am learning agent skills.\nThis file was made with Notepad."
-    cmd_out = (f"{WIN_P}<b>notepad hello.txt</b>\n\n"
-               f"{WIN_P}<b>dir</b>\n"
+    cmd_out = (f"{WIN_P}<b>dir</b>\n"
                " Volume in drive C has no label.\n Volume Serial Number is 6A2C-1F3B\n\n"
-               " Directory of C:\\Users\\James\\Documents\\cmd_practice\n\n"
+               " Directory of C:\\Users\\James\\Documents\\James_S1234567\n\n"
                "12/21/2026  10:15 AM    &lt;DIR&gt;          .\n"
                "12/21/2026  10:14 AM    &lt;DIR&gt;          ..\n"
                "12/21/2026  10:15 AM                93 hello.txt\n"
@@ -349,41 +385,47 @@ def build() -> str:
                 + win_terminal("Microsoft Windows [Version 10.0.26100.4061]\n(c) Microsoft Corporation. All rights reserved.\n\n" + WIN_P,
                                "What you see after step 2"))
     steps_slide("Hour 1 | Practice setup", "W1 Basic (Windows): open Notepad and read the path", "Step 3. The message tells you which folder you are in.", win[2:3], start=3,
-                side=win_dialog("C:\\Users\\James\\Documents\\cmd_practice\\hello.txt")
-                + "<br>" + card("Read the path first", "Is it your practice folder?", "<p>Ends with `cmd_practice\\hello.txt`: click <b>Yes</b>.<br>Shows `C:\\Users\\[your name]\\hello.txt`: click <b>No</b>. Command Prompt is in the wrong folder. Open it again from the address bar (step 2).</p>", "alert"))
+                side=win_dialog("C:\\Users\\James\\Documents\\James_S1234567\\hello.txt")
+                + "<br>" + card("Read the path first", "Is it your practice folder?", "<p>Ends with `FirstName_StudentID\\hello.txt`: click <b>Yes</b>.<br>Shows `C:\\Users\\[your name]\\hello.txt`: click <b>No</b>. Command Prompt is in the wrong folder. Open it again from the address bar (step 2).</p>", "alert"))
     add("Hour 1 | Practice setup", "W1 Basic (Windows): write, save, and check", "Steps 4-7. If Windows is set to another language, the messages are in that language.",
-        '<div class="grid two"><div class="stack" style="flex:1.15">' + card("Steps", "Do them in order", numbered(win[3:], 4))
-        + win_notepad("hello.txt", w1_text, "Ln 3, Col 33    100%    Windows (CRLF)    UTF-8", "Step 4: Notepad") + "</div>"
-        + "<div>" + win_terminal(cmd_out, "Step 6: Command Prompt") + "</div></div>")
+        '<div class="grid two"><div class="stack" style="flex:1.15">' + card("Steps", "Do them in order", numbered(win[3:], 4)) + "</div>"
+        + "<div>" + win_terminal(cmd_out, "Step 7: after cls - send this to Teams (W1)") + "</div></div>")
     steps_slide("Hour 1 | Practice setup", "W1 Basic (Mac): Terminal and TextEdit", "Same task on a Mac. Steps 1-3.", mac[:3],
                 side=card("Important", "Turn off Smart Quotes and Smart Dashes", "<p>TextEdit can change `---` into a long dash. Then a `SKILL.md` header stops working. Do step 3 once.</p>", "alert")
-                + mac_window("cmd_practice — -zsh — 80×24",
-                             "Last login: Mon Dec 21 10:02:11 on ttys000\njames@MacBook-Air ~ % <b>cd /Users/james/Documents/cmd_practice</b>\n" + MAC_P,
+                + mac_window("James_S1234567 — -zsh — 80×24",
+                             "Last login: Mon Dec 21 10:02:11 on ttys000\njames@MacBook-Air ~ % <b>cd /Users/james/Documents/James_S1234567</b>\n" + MAC_P,
                              "What you see after step 2"))
     steps_slide("Hour 1 | Practice setup", "W1 Basic (Mac): write, save, and check", "Steps 4-6.", mac[3:], start=4,
                 side=mac_window("hello.txt", w1_text, "Step 5: TextEdit") + "<br>"
-                + mac_window("cmd_practice — -zsh — 80×24",
-                             f"{MAC_P}<b>touch hello.txt</b>\n{MAC_P}<b>open -e hello.txt</b>\n{MAC_P}<b>ls</b>\nhello.txt\n"
-                             f"{MAC_P}<b>cat hello.txt</b>\n{w1_text}\n{MAC_P}", "Step 6: Terminal"))
+                + mac_window("James_S1234567 — -zsh — 80×24",
+                             f"{MAC_P}<b>pwd</b>\n/Users/james/Documents/James_S1234567\n{MAC_P}<b>ls</b>\nhello.txt\n"
+                             f"{MAC_P}<b>cat hello.txt</b>\n{w1_text}\n{MAC_P}", "Step 6: after clear - send this to Teams (W1)"))
 
     medium = level("Medium")
     win, win_f = os_steps(medium, "Windows")
     mac, mac_f = os_steps(medium, "Mac")
     intro = "A skill is a folder with a `SKILL.md` file. Making the file with a command stops Save As from creating `SKILL.md.txt`."
     w2_dir = (f"{WIN_P}<b>dir /s /b .agents</b>\n"
-              "C:\\Users\\James\\Documents\\cmd_practice\\.agents\\skills\n"
-              "C:\\Users\\James\\Documents\\cmd_practice\\.agents\\skills\\hello-skill\n"
-              "C:\\Users\\James\\Documents\\cmd_practice\\.agents\\skills\\hello-skill\\SKILL.md\n\n" + WIN_P)
+              "C:\\Users\\James\\Documents\\James_S1234567\\.agents\\skills\n"
+              "C:\\Users\\James\\Documents\\James_S1234567\\.agents\\skills\\hello-skill\n"
+              "C:\\Users\\James\\Documents\\James_S1234567\\.agents\\skills\\hello-skill\\SKILL.md\n\n"
+              f"{WIN_P}<b>type .agents\\skills\\hello-skill\\SKILL.md</b>\n" + d.esc(win_f[0]) + "\n\n" + WIN_P)
     add("Hour 1 | Practice setup", "W2 Medium (Windows): build a skill folder with commands", intro,
-        '<div class="grid two">' + card("Steps", "In `cmd_practice`", ol(win))
-        + '<div class="stack">' + win_notepad("SKILL.md", win_f[0], "Ln 6, Col 37    100%    Windows (CRLF)    UTF-8", "Step 3: type exactly")
-        + "<br>" + win_terminal(w2_dir, "Step 4: the check") + "</div></div>")
+        '<div class="grid one">' + card("Steps", "In your `FirstName_StudentID` folder", ol(win)) + "</div>")
+    add("Hour 1 | Practice setup", "W2 step 3: type this text in `SKILL.md`", "Windows and Mac. Type it exactly: three short dashes, not a long dash.",
+        '<div class="grid one" style="flex:0 0 auto"><div>'
+        + win_notepad("SKILL.md", win_f[0], "Ln 6, Col 37    100%    Windows (CRLF)    UTF-8", "Windows: Notepad") + "<br>"
+        + mac_window("SKILL.md", d.esc(win_f[0]), "Mac: TextEdit") + "</div></div>"
+        + f'<p class="note">{md_inline("Lines 1 and 4 are `---`. The `name:` line is the folder name. The last line is the skill tag. Save (**Ctrl+S**, Mac: **Cmd+S**) and close.")}</p>')
     add("Hour 1 | Practice setup", "W2 Medium (Mac): the same skill folder", "Same text in `SKILL.md`. Check the dashes.",
-        '<div class="grid two">' + card("Steps", "In `cmd_practice`", ol(mac))
-        + '<div class="stack">' + mac_window("cmd_practice — -zsh — 80×24",
-                                             f"{MAC_P}<b>find .agents</b>\n.agents\n.agents/skills\n.agents/skills/hello-skill\n.agents/skills/hello-skill/SKILL.md\n{MAC_P}",
-                                             "Step 4: the check")
-        + "<br>" + card("Check the answer", "Expected result", f"<p>{md_inline(check_of(medium))}</p>", "good") + "</div></div>")
+        '<div class="grid one">' + card("Steps", "In your `FirstName_StudentID` folder", ol(mac)) + "</div>")
+    add("Hour 1 | Practice setup", "W2 proof: the folder list and the file text", "Steps 4-5. Send this window to Teams as W2.",
+        '<div class="grid two" style="flex:0 0 auto"><div>' + win_terminal(w2_dir, "Windows: after cls, dir, and type", small=True) + "</div><div>"
+        + mac_window("James_S1234567 — -zsh — 80×24",
+                     f"{MAC_P}<b>find .agents</b>\n.agents\n.agents/skills\n.agents/skills/hello-skill\n.agents/skills/hello-skill/SKILL.md\n"
+                     f"{MAC_P}<b>cat .agents/skills/hello-skill/SKILL.md</b>\n" + d.esc(win_f[0]) + f"\n{MAC_P}",
+                     "Mac: after clear, find, and cat", small=True) + "</div></div>"
+        + '<p class="note">Check: the last path ends with `hello-skill\\SKILL.md` (Mac: `hello-skill/SKILL.md`), not `SKILL.md.txt`. The file text has six lines, and lines 1 and 4 are exactly `---`.</p>')
 
     adv = level("Advanced")
     win, _ = os_steps(adv, "Windows")
@@ -392,7 +434,8 @@ def build() -> str:
         '<div class="grid one">' + card("Steps", "Do them in order", ol(win)) + "</div>")
     add("Hour 1 | Practice setup", "W3 Advanced (Mac): back up, change, compare", "`cp`, `echo`, and `diff`.",
         '<div class="grid one">' + card("Steps", "Do them in order", ol(mac)) + "</div>")
-    hs = "C:\\Users\\James\\Documents\\cmd_practice\\.agents\\skills\\hello-skill&gt;"
+    hs = "C:\\Users\\James\\Documents\\James_S1234567\\.agents\\skills\\hello-skill&gt;"
+    cp_dir = "C:\\Users\\James\\Documents\\James_S1234567"
     fc_out = (f"{hs}<b>fc SKILL_backup.txt SKILL.md</b>\n"
               "Comparing files SKILL_backup.txt and SKILL.MD\n"
               "***** SKILL_backup.txt\n"
@@ -401,7 +444,11 @@ def build() -> str:
               "***** SKILL.MD\n"
               'Answer with one sentence: "Hello from James\'s skill!"\n'
               "End with: [Skill used: hello-skill]\n"
-              "Answer in English.\n*****\n\n" + hs)
+              "Answer in English.\n*****\n\n"
+              f"{hs}<b>cd ..\\..\\..</b>\n\n"
+              f"{WIN_P}<b>dir /s /b</b>\n"
+              f"{cp_dir}\\.agents\n{cp_dir}\\hello.txt\n{cp_dir}\\.agents\\skills\n{cp_dir}\\.agents\\skills\\hello-skill\n"
+              f"{cp_dir}\\.agents\\skills\\hello-skill\\SKILL.md\n{cp_dir}\\.agents\\skills\\hello-skill\\SKILL_backup.txt\n\n{WIN_P}")
     mp = "james@MacBook-Air hello-skill % "
     diff_out = (f"{mp}<b>diff SKILL_backup.txt SKILL.md</b>\n"
                 "5,6c5,7\n"
@@ -411,13 +458,29 @@ def build() -> str:
                 "---\n"
                 '&gt; Answer with one sentence: "Hello from James\'s skill!"\n'
                 "&gt; End with: [Skill used: hello-skill]\n"
-                "&gt; Answer in English.\n" + mp)
-    add("Hour 1 | Practice setup", "W3: read the compare result", "Only your two changes should appear.",
-        '<div class="grid two" style="flex:0 0 auto"><div>' + win_terminal(fc_out, "Windows: fc") + "</div><div>"
-        + mac_window("hello-skill — -zsh — 80×24", diff_out, "Mac: diff") + "</div></div>"
-        + '<p class="note">Old lines are under `SKILL_backup.txt` (Windows) or start with `&lt;` (Mac). New lines are under `SKILL.MD` or start with `&gt;`. '
-        + '`\\ No newline at end of file` only means the old file did not end with Enter: you can ignore it. '
-        + 'If `Answer in English.` is joined to the line above it, you did not press Enter at the end of the file in step 3: open it, put the rule on its own line, and save.</p>')
+                "&gt; Answer in English.\n"
+                f"{mp}<b>cd ../../..</b>\n"
+                f"{MAC_P}<b>find . -not -name .DS_Store</b>\n"
+                ".\n./hello.txt\n./.agents\n./.agents/skills\n./.agents/skills/hello-skill\n"
+                "./.agents/skills/hello-skill/SKILL.md\n./.agents/skills/hello-skill/SKILL_backup.txt\n" + MAC_P)
+    read_card = lambda os_word, old, new: card("How to read it", "Only your two changes", ul([
+        f"**Old lines:** {old}. **New lines:** {new}.",
+        "New: `Hello from [your first name]'s skill!` and `Answer in English.` on its own line.",
+        "The file list shows `SKILL_backup.txt` and `SKILL.md` in `hello-skill`.",
+        "`Answer in English.` joined to the line above? You did not press Enter in step 3. Fix the file, then run steps 5-6 again."]), "good")
+    add("Hour 1 | Practice setup", "W3 proof (Windows): the compare result and the file list", "Steps 5-6. Send this window to Teams as W3.",
+        '<div class="grid two"><div style="flex:1.5">' + win_terminal(fc_out, "After cls, fc, cd, and dir /s /b", small=True) + "</div>"
+        + read_card("Windows", "under `SKILL_backup.txt`", "under `SKILL.MD`") + "</div>")
+    add("Hour 1 | Practice setup", "W3 proof (Mac): the compare result and the file list", "Steps 5-6. Send this window to Teams as W3.",
+        '<div class="grid two"><div style="flex:1.5">' + mac_window("James_S1234567 — -zsh — 80×24", diff_out, "After clear, diff, cd, and find", small=True) + "</div>"
+        + read_card("Mac", "start with `<`", "start with `>`")
+        .replace("</ul>", "<li>`\\ No newline at end of file` only means the old file did not end with Enter: ignore it.</li></ul>") + "</div>")
+    add("Hour 1 | Practice setup", "Before you send: what each screenshot must show", "Your teacher checks these points. If one is missing, fix it and send a new picture.",
+        table_html(["Practice", "Teams message", "The picture must show"], [
+            ["**W1**", "`W1 - [first name] - [student ID]`", "Every prompt line shows **your** folder name (for example, `James_S1234567`). The list shows `hello.txt`. The file text has three lines, with **your** first name."],
+            ["**W2**", "`W2 - [first name] - [student ID]`", "The last path ends with `hello-skill\\SKILL.md` (not `.txt`). The file text has six lines, and lines 1 and 4 are `---`."],
+            ["**W3**", "`W3 - [first name] - [student ID]`", "The compare result shows only `Hello from [your first name]'s skill!` and `Answer in English.` as new lines. The file list shows `SKILL_backup.txt` and `SKILL.md`."],
+        ]) + '<p class="big-note">One picture for each practice. The whole window. Every line readable.</p>')
     # 13. Starter folder
     practice = bl["Practice files"]
     add("Setup", "What is in the Skills Lab starter folder", "Download the ZIP from the Session 5.2 lecture page. Unzip it and move `Skills_Lab` to your `Documents` folder.",
